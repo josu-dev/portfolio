@@ -1,0 +1,186 @@
+diff --git a/dist/events-0dab3c53.cjs.dev.js b/dist/events-0dab3c53.cjs.dev.js
+index 705fbd514d4207a07fb3c6c28e631903746d5789..56d6caa7238f185d3c18e04b6b6d2187202fcd48 100644
+--- a/dist/events-0dab3c53.cjs.dev.js
++++ b/dist/events-0dab3c53.cjs.dev.js
+@@ -1208,6 +1208,48 @@ const createStore = (invalidate, advance) => {
+         current
+       }
+     }));
++    const createTimerClock = () => {
++      if (typeof THREE__namespace.Timer !== 'function') return new THREE__namespace.Clock();
++      const timer = new THREE__namespace.Timer();
++      return {
++        autoStart: true,
++        startTime: 0,
++        oldTime: 0,
++        elapsedTime: 0,
++        running: false,
++        start() {
++          this.startTime = performance.now();
++          this.oldTime = this.startTime;
++          this.elapsedTime = 0;
++          this.running = true;
++          timer.reset();
++        },
++        stop() {
++          this.getElapsedTime();
++          this.running = false;
++          this.autoStart = false;
++        },
++        getElapsedTime() {
++          this.getDelta();
++          return this.elapsedTime;
++        },
++        getDelta() {
++          let diff = 0;
++          if (this.autoStart && !this.running) {
++            this.start();
++            return 0;
++          }
++          if (this.running) {
++            const now = performance.now();
++            timer.update(now);
++            diff = timer.getDelta();
++            this.oldTime = now;
++            this.elapsedTime += diff;
++          }
++          return diff;
++        }
++      };
++    };
+     const pointer = new THREE__namespace.Vector2();
+     const rootState = {
+       set,
+@@ -1229,7 +1271,7 @@ const createStore = (invalidate, advance) => {
+       linear: false,
+       flat: false,
+       controls: null,
+-      clock: new THREE__namespace.Clock(),
++      clock: createTimerClock(),
+       pointer,
+       mouse: pointer,
+       frameloop: 'always',
+diff --git a/dist/events-98e95d43.cjs.prod.js b/dist/events-98e95d43.cjs.prod.js
+index c265e9e358f1fd6d7155216b013471ab445b9ce4..c1b1b9f518c60beae5aca132455c5175ed1320f3 100644
+--- a/dist/events-98e95d43.cjs.prod.js
++++ b/dist/events-98e95d43.cjs.prod.js
+@@ -1208,6 +1208,48 @@ const createStore = (invalidate, advance) => {
+         current
+       }
+     }));
++    const createTimerClock = () => {
++      if (typeof THREE__namespace.Timer !== 'function') return new THREE__namespace.Clock();
++      const timer = new THREE__namespace.Timer();
++      return {
++        autoStart: true,
++        startTime: 0,
++        oldTime: 0,
++        elapsedTime: 0,
++        running: false,
++        start() {
++          this.startTime = performance.now();
++          this.oldTime = this.startTime;
++          this.elapsedTime = 0;
++          this.running = true;
++          timer.reset();
++        },
++        stop() {
++          this.getElapsedTime();
++          this.running = false;
++          this.autoStart = false;
++        },
++        getElapsedTime() {
++          this.getDelta();
++          return this.elapsedTime;
++        },
++        getDelta() {
++          let diff = 0;
++          if (this.autoStart && !this.running) {
++            this.start();
++            return 0;
++          }
++          if (this.running) {
++            const now = performance.now();
++            timer.update(now);
++            diff = timer.getDelta();
++            this.oldTime = now;
++            this.elapsedTime += diff;
++          }
++          return diff;
++        }
++      };
++    };
+     const pointer = new THREE__namespace.Vector2();
+     const rootState = {
+       set,
+@@ -1229,7 +1271,7 @@ const createStore = (invalidate, advance) => {
+       linear: false,
+       flat: false,
+       controls: null,
+-      clock: new THREE__namespace.Clock(),
++      clock: createTimerClock(),
+       pointer,
+       mouse: pointer,
+       frameloop: 'always',
+diff --git a/dist/events-e51d7528.esm.js b/dist/events-e51d7528.esm.js
+index 6c801a280936890feb78c502a0bf47cd2b478e15..21e7a59422086ecc92b0689a4869ec9a42957754 100644
+--- a/dist/events-e51d7528.esm.js
++++ b/dist/events-e51d7528.esm.js
+@@ -1183,6 +1183,48 @@ const createStore = (invalidate, advance) => {
+         current
+       }
+     }));
++    const createTimerClock = () => {
++      if (typeof THREE.Timer !== 'function') return new THREE.Clock();
++      const timer = new THREE.Timer();
++      return {
++        autoStart: true,
++        startTime: 0,
++        oldTime: 0,
++        elapsedTime: 0,
++        running: false,
++        start() {
++          this.startTime = performance.now();
++          this.oldTime = this.startTime;
++          this.elapsedTime = 0;
++          this.running = true;
++          timer.reset();
++        },
++        stop() {
++          this.getElapsedTime();
++          this.running = false;
++          this.autoStart = false;
++        },
++        getElapsedTime() {
++          this.getDelta();
++          return this.elapsedTime;
++        },
++        getDelta() {
++          let diff = 0;
++          if (this.autoStart && !this.running) {
++            this.start();
++            return 0;
++          }
++          if (this.running) {
++            const now = performance.now();
++            timer.update(now);
++            diff = timer.getDelta();
++            this.oldTime = now;
++            this.elapsedTime += diff;
++          }
++          return diff;
++        }
++      };
++    };
+     const pointer = new THREE.Vector2();
+     const rootState = {
+       set,
+@@ -1204,7 +1246,7 @@ const createStore = (invalidate, advance) => {
+       linear: false,
+       flat: false,
+       controls: null,
+-      clock: new THREE.Clock(),
++      clock: createTimerClock(),
+       pointer,
+       mouse: pointer,
+       frameloop: 'always',

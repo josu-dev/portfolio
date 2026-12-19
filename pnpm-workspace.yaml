@@ -1,0 +1,18 @@
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+  sharp: true
+  workerd: true
+minimumReleaseAgeExclude:
+  - "@tanstack/devtools-bundler-core@0.1.5"
+  - "@tanstack/devtools-vite@0.8.8"
+  - "@tanstack/devtools@0.17.2"
+  - "@tanstack/query-core@5.108.8"
+  - "@tanstack/query-devtools@5.108.8"
+  - "@tanstack/react-devtools@0.10.17"
+  - "@tanstack/react-query-devtools@5.108.8"
+  - "@tanstack/react-query@5.108.8"
+packages:
+  - .
+patchedDependencies:
+  "@react-three/fiber@9.8.2": patches/@react-three__fiber@9.8.2.patch

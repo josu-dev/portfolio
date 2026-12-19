@@ -1,0 +1,47 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": false,
+  "singleQuote": false,
+  "jsxSingleQuote": false,
+  "trailingComma": "all",
+  "endOfLine": "lf",
+  "sortPackageJson": true,
+  "sortImports": {
+    "groups": [
+      ["side_effect", "side_effect_style"],
+      "value-builtin",
+      "value-external",
+      ["value-internal", "value-subpath"],
+      ["value-parent", "value-sibling", "value-index"],
+      "value-style",
+      "type-builtin",
+      { "newlinesBetween": false },
+      "type-external",
+      { "newlinesBetween": false },
+      ["type-internal", "type-subpath"],
+      { "newlinesBetween": false },
+      ["type-parent", "type-sibling", "type-index"],
+      "unknown"
+    ],
+    "internalPattern": ["@/", "#/"],
+    "newlinesBetween": true,
+    "order": "asc",
+    "ignoreCase": true,
+    "sortSideEffects": false
+  },
+  "sortTailwindcss": {
+    "stylesheet": "./src/styles.css",
+    "functions": ["cn", "cva", "clsx", "twMerge"]
+  },
+  "ignorePatterns": [
+    "src/routeTree.gen.ts",
+    "dist/**",
+    ".tanstack/**",
+    ".content-collections/**",
+    ".wrangler/**",
+    "pnpm-lock.yaml"
+  ]
+}

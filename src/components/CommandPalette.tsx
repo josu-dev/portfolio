@@ -1,0 +1,322 @@
+import {
+  AlertTriangle,
+  BookOpen,
+  Brain,
+  Compass,
+  Cpu,
+  FolderGit2,
+  Home,
+  Mail,
+  RotateCcw,
+  Shuffle,
+  Sparkles,
+  Terminal,
+  Zap,
+} from "lucide-react"
+
+import { PdfIcon } from "@/components/PdfIcon"
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from "@/components/ui/command"
+import { WEB_LLM_MODELS, type EngineLoadState } from "@/lib/mate-ai"
+import { RESUME_FILES } from "@/lib/portfolio-data"
+
+import type {
+  AiEngineMode,
+  DeviceAiCapabilities,
+  ReasoningEffort,
+  WebLlmModelOptionId,
+} from "@/lib/schemas"
+import type { StudioSceneMode } from "@/lib/studio-context"
+
+interface CommandPaletteProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onSendPrompt: (prompt: string) => void
+  onResetChat: () => void
+  onFocusInput: () => void
+  engineMode: AiEngineMode
+  onSelectEngineMode: (mode: AiEngineMode) => void
+  webLlmModel: WebLlmModelOptionId
+  webLlmModels: Record<WebLlmModelOptionId, EngineLoadState>
+  onSelectWebLlmModel: (model: WebLlmModelOptionId) => void
+  reasoningEffort: ReasoningEffort
+  onToggleReasoning: () => void
+  supportsReasoning: boolean
+  capabilities?: DeviceAiCapabilities
+  currentRoute: StudioSceneMode
+  onNavigate: (to: "/" | "/projects" | "/blog" | "/contact") => void
+  onNavigatePath: (path: string) => void
+  onTriggerRandomMateState: () => void
+}
+
+export function CommandPalette({
+  open,
+  onOpenChange,
+  onSendPrompt,
+  onResetChat,
+  onFocusInput,
+  engineMode,
+  onSelectEngineMode,
+  webLlmModel,
+  webLlmModels,
+  onSelectWebLlmModel,
+  reasoningEffort,
+  onToggleReasoning,
+  supportsReasoning,
+  capabilities,
+  currentRoute,
+  onNavigate,
+  onNavigatePath,
+  onTriggerRandomMateState,
+}: CommandPaletteProps) {
+  const runAndClose = (fn: () => void) => {
+    onOpenChange(false)
+    fn()
+  }
+
+  return (
+    <CommandDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Comandos del Estudio"
+      description="Navegá por el portfolio, consultá a El mate de Josu o configurá la IA embebida."
+      className="surface-glass max-w-[540px] rounded-2xl! border-white/12 bg-[rgba(16,18,22,0.88)]! shadow-2xl"
+    >
+      <Command className="bg-transparent! p-1.5 text-foreground">
+        <CommandInput
+          placeholder="Buscar comando o preguntarle a El mate de Josu..."
+          className="text-foreground placeholder:text-text-tertiary"
+        />
+        <CommandList className="mt-1">
+          <CommandEmpty className="text-text-secondary">
+            No se encontraron comandos.
+          </CommandEmpty>
+
+          <CommandGroup heading="Navegación">
+            <CommandItem onSelect={() => runAndClose(() => onNavigate("/"))}>
+              <Home className="text-text-secondary" />
+              <span>Inicio · Estudio El mate de Josu</span>
+              {currentRoute === "home" ? (
+                <CommandShortcut>Actual</CommandShortcut>
+              ) : null}
+            </CommandItem>
+            <CommandItem
+              onSelect={() => runAndClose(() => onNavigate("/projects"))}
+            >
+              <FolderGit2 className="text-text-secondary" />
+              <span>Proyectos · Carrusel de repositorios</span>
+              {currentRoute === "projects" ? (
+                <CommandShortcut>Actual</CommandShortcut>
+              ) : null}
+            </CommandItem>
+            <CommandItem
+              onSelect={() => runAndClose(() => onNavigate("/blog"))}
+            >
+              <BookOpen className="text-text-secondary" />
+              <span>Blog · Notas y artículos técnicos</span>
+              {currentRoute === "blog" ? (
+                <CommandShortcut>Actual</CommandShortcut>
+              ) : null}
+            </CommandItem>
+            <CommandItem
+              onSelect={() => runAndClose(() => onNavigate("/contact"))}
+            >
+              <Mail className="text-text-secondary" />
+              <span>Contacto · ¿Hablamos?</span>
+              {currentRoute === "contact" ? (
+                <CommandShortcut>Actual</CommandShortcut>
+              ) : null}
+            </CommandItem>
+          </CommandGroup>
+
+          <CommandSeparator className="bg-white/8" />
+
+          <CommandGroup heading="Explorar con El mate de Josu">
+            <CommandItem
+              onSelect={() =>
+                runAndClose(() =>
+                  onSendPrompt(
+                    "Iniciá un tour rápido por este estudio y contame qué construye Josu.",
+                  ),
+                )
+              }
+            >
+              <Sparkles className="text-text-secondary" />
+              <span>Iniciar tour del estudio</span>
+            </CommandItem>
+            <CommandItem
+              onSelect={() =>
+                runAndClose(() =>
+                  onSendPrompt("¿Qué es RobotScript y cómo funciona?"),
+                )
+              }
+            >
+              <Terminal className="text-text-secondary" />
+              <span>¿Qué es RobotScript?</span>
+            </CommandItem>
+            <CommandItem
+              onSelect={() => runAndClose(() => onNavigate("/projects"))}
+            >
+              <FolderGit2 className="text-text-secondary" />
+              <span>Explorar repositorios</span>
+            </CommandItem>
+            <CommandItem
+              onSelect={() => runAndClose(() => onNavigate("/contact"))}
+            >
+              <Mail className="text-text-secondary" />
+              <span>Ir a Contacto · Colaboraciones & Open Source</span>
+            </CommandItem>
+          </CommandGroup>
+
+          <CommandSeparator className="bg-white/8" />
+
+          <CommandGroup heading="IA Embebida en Dispositivo">
+            {WEB_LLM_MODELS.map((model) => {
+              const modelState = webLlmModels[model.id]
+              const isSelectedAndReady =
+                engineMode === "web-llm" &&
+                webLlmModel === model.id &&
+                modelState.status === "ready"
+              return (
+                <CommandItem
+                  key={model.id}
+                  onSelect={() =>
+                    runAndClose(() => onSelectWebLlmModel(model.id))
+                  }
+                  disabled={!capabilities?.webGpuSupported}
+                >
+                  <Cpu className="text-text-secondary" />
+                  <span>
+                    {modelState.status === "ready"
+                      ? `Usar ${model.label} (WebGPU listo)`
+                      : modelState.status === "downloading"
+                        ? `${modelState.phase === "loading" ? "Cargando" : "Descargando"} ${model.shortLabel} (${Math.round(modelState.progress * 100)}%)...`
+                        : capabilities?.webGpuSupported
+                          ? `Activar ${model.label} (${model.summary})`
+                          : `${model.label} no disponible (sin WebGPU)`}
+                  </span>
+                  {isSelectedAndReady ? (
+                    <CommandShortcut>Activo</CommandShortcut>
+                  ) : null}
+                </CommandItem>
+              )
+            })}
+
+            <CommandItem
+              onSelect={() => runAndClose(() => onSelectEngineMode("auto"))}
+            >
+              <Zap className="text-text-secondary" />
+              <span>
+                Modo automático (Prompt API:{" "}
+                {capabilities?.promptApiAvailability ?? "detectando"})
+              </span>
+              {engineMode === "auto" ? (
+                <CommandShortcut>Activo</CommandShortcut>
+              ) : null}
+            </CommandItem>
+
+            {supportsReasoning ? (
+              <CommandItem onSelect={() => runAndClose(onToggleReasoning)}>
+                <Brain className="text-text-secondary" />
+                <span>
+                  {reasoningEffort !== "off"
+                    ? "Desactivar razonamiento del modelo"
+                    : "Activar razonamiento del modelo"}
+                </span>
+                <CommandShortcut>
+                  {reasoningEffort === "off"
+                    ? "OFF"
+                    : reasoningEffort === "low"
+                      ? "Bajo"
+                      : reasoningEffort === "high"
+                        ? "Alto"
+                        : "Medio"}
+                </CommandShortcut>
+              </CommandItem>
+            ) : null}
+          </CommandGroup>
+
+          <CommandSeparator className="bg-white/8" />
+
+          <CommandGroup heading="Acciones">
+            <CommandItem onSelect={() => runAndClose(onFocusInput)}>
+              <Terminal className="text-text-secondary" />
+              <span>Enfocar barra de prompt</span>
+              <CommandShortcut>/</CommandShortcut>
+            </CommandItem>
+            <CommandItem onSelect={() => runAndClose(onResetChat)}>
+              <RotateCcw className="text-text-secondary" />
+              <span>Reiniciar conversación</span>
+            </CommandItem>
+            {RESUME_FILES.map((resume) => (
+              <CommandItem
+                key={resume.id}
+                keywords={[
+                  "cv",
+                  "curriculum",
+                  "resume",
+                  "pdf",
+                  resume.id,
+                  resume.langLabel.toLowerCase(),
+                ]}
+                onSelect={() =>
+                  runAndClose(() => {
+                    window.open(resume.href, "_blank", "noopener,noreferrer")
+                  })
+                }
+              >
+                <PdfIcon className="text-text-secondary" />
+                <span>Abrir CV · {resume.langLabel} (PDF)</span>
+                <CommandShortcut>{resume.shortLabel}</CommandShortcut>
+              </CommandItem>
+            ))}
+            <CommandItem
+              keywords={[
+                "random",
+                "state",
+                "estado",
+                "mate",
+                "test",
+                "demo",
+                "mood",
+                "ring",
+              ]}
+              onSelect={() => runAndClose(onTriggerRandomMateState)}
+            >
+              <Shuffle className="text-text-secondary" />
+              <span>Probar estado aleatorio de El mate de Josu</span>
+              <CommandShortcut>Demo</CommandShortcut>
+            </CommandItem>
+            <CommandItem
+              onSelect={() =>
+                runAndClose(() => onNavigatePath("/repositories/featured"))
+              }
+            >
+              <Compass className="text-text-secondary" />
+              <span>Probar ruta inválida (/repositories/featured)</span>
+              <CommandShortcut>404</CommandShortcut>
+            </CommandItem>
+            <CommandItem
+              onSelect={() =>
+                runAndClose(() => onNavigatePath("/server-error"))
+              }
+            >
+              <AlertTriangle className="text-text-secondary" />
+              <span>Probar error de servidor (/server-error)</span>
+              <CommandShortcut>500</CommandShortcut>
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </Command>
+    </CommandDialog>
+  )
+}
