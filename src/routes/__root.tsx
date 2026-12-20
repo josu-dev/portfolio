@@ -10,6 +10,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { StudioShell } from "@/components/StudioShell"
 import { NotFoundPage, StudioErrorPage } from "@/components/StudioStatusPage"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { AnalyticsProvider } from "@/integrations/posthog/provider"
 
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools"
 
@@ -32,12 +33,12 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "Josu · Studio & El mate de Josu",
+        title: "Josu · Studio & El Mate de Josu",
       },
       {
         name: "description",
         content:
-          "Minimalist studio portfolio powered by an on-device 3D AI companion — El mate de Josu.",
+          "Minimalist studio portfolio powered by an on-device 3D AI companion — El Mate de Josu.",
       },
       {
         name: "theme-color",
@@ -99,9 +100,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="bg-background text-foreground antialiased selection:bg-white/15 selection:text-foreground">
-        <HotkeysProvider>
-          <TooltipProvider delayDuration={250}>{children}</TooltipProvider>
-        </HotkeysProvider>
+        <AnalyticsProvider>
+          <HotkeysProvider>
+            <TooltipProvider delayDuration={250}>{children}</TooltipProvider>
+          </HotkeysProvider>
+        </AnalyticsProvider>
         <TanStackDevtools
           config={{
             position: "bottom-right",
