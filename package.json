@@ -82,12 +82,11 @@
     "vite": "^8.0.0",
     "wrangler": "^4.70.0"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "lightningcss",
-      "sharp",
-      "workerd"
-    ]
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12.29.0",
+      "onFail": "download"
+    }
   }
 }
