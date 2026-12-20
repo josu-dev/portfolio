@@ -30,7 +30,7 @@ export interface ProjectQuickChip {
 }
 
 export const MATE_PROJECTS_GREETING =
-  "¡Hola! Soy El mate de Josu. ¿Qué proyecto querés explorar? Arrastrá el carrusel o elegí uno y te guiaré."
+  "¡Hola! Soy el Mate de Josu. ¿Qué proyecto querés explorar? Arrastrá el carrusel o elegí uno y te guiaré."
 
 export const PROJECTS_QUICK_CHIPS: ReadonlyArray<ProjectQuickChip> = [
   {
@@ -51,7 +51,7 @@ export const PROJECTS_QUICK_CHIPS: ReadonlyArray<ProjectQuickChip> = [
   },
 ]
 
-export const PUBLIC_PROJECTS: ReadonlyArray<ProjectRepository> = [
+const PUBLIC_REPOSITORIES: ReadonlyArray<ProjectRepository> = [
   {
     id: "RobotScript",
     name: "RobotScript",
@@ -197,7 +197,7 @@ export const PUBLIC_PROJECTS: ReadonlyArray<ProjectRepository> = [
     description:
       "Transfer things between devices, easily over a private network",
     url: "https://github.com/josu-dev/jasara",
-    homepageUrl: "https://jasara.com.ar",
+    homepageUrl: "https://jasara.josu.com.ar",
     primaryLanguage: "TypeScript",
     topics: [
       "messaging",
@@ -322,7 +322,7 @@ export const PUBLIC_PROJECTS: ReadonlyArray<ProjectRepository> = [
     name: "openlogiweb",
     description: "",
     url: "https://github.com/josu-dev/openlogiweb",
-    homepageUrl: null,
+    homepageUrl: "https://openlogiweb.josu.com.ar",
     primaryLanguage: "TypeScript",
     topics: [],
     stargazerCount: 0,
@@ -647,6 +647,9 @@ export const PUBLIC_PROJECTS: ReadonlyArray<ProjectRepository> = [
   },
 ]
 
+export const PUBLIC_PROJECTS: ReadonlyArray<ProjectRepository> =
+  PUBLIC_REPOSITORIES.filter((repo) => !repo.isFork)
+
 export function formatRepoSize(kb: number): string {
   if (kb >= 1024) {
     return `${(kb / 1024).toFixed(1)} MB`
@@ -677,6 +680,17 @@ export function formatRepoUpdatedDate(isoDate: string): string {
   return `${month} ${year}`
 }
 
+export type ProjectPreviewMode = "website" | "readme"
+
+const NON_EMBEDDABLE_HOSTS = new Set([
+  "github.com",
+  "www.github.com",
+  "pypi.org",
+  "www.pypi.org",
+  "npmjs.com",
+  "www.npmjs.com",
+])
+
 export function getProjectWebsiteUrl(repo: ProjectRepository): string | null {
   const raw = repo.homepageUrl?.trim()
   if (!raw || !/^https?:\/\//i.test(raw)) return null
@@ -690,6 +704,45 @@ export function getProjectWebsiteUrl(repo: ProjectRepository): string | null {
       return null
     }
     return parsed.toString()
+  } catch {
+    return null
+  }
+}
+
+export function getProjectEmbeddableWebsiteUrl(
+  repo: ProjectRepository,
+): string | null {
+  const url = getProjectWebsiteUrl(repo)
+  if (!url) return null
+  try {
+    const parsed = new URL(url)
+    if (NON_EMBEDDABLE_HOSTS.has(parsed.hostname.toLowerCase())) {
+      return null
+    }
+    return url
+  } catch {
+    return null
+  }
+}
+
+export function getProjectPreviewMode(
+  repo: ProjectRepository,
+): ProjectPreviewMode {
+  return getProjectEmbeddableWebsiteUrl(repo) ? "website" : "readme"
+}
+
+export function parseGitHubRepoUrl(
+  url: string,
+): { owner: string; repo: string } | null {
+  try {
+    const parsed = new URL(url)
+    if (parsed.hostname.toLowerCase() !== "github.com") return null
+    const segments = parsed.pathname.split("/").filter(Boolean)
+    if (segments.length < 2) return null
+    return {
+      owner: segments[0],
+      repo: segments[1].replace(/\.git$/i, ""),
+    }
   } catch {
     return null
   }

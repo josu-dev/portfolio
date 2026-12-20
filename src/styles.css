@@ -443,7 +443,72 @@
       0 14px 32px -18px rgba(0, 0, 0, 0.9);
   }
 
-  .project-stage-card {
+  .mate-specular-input {
+    background: rgba(255, 255, 255, 0.048);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.32),
+      0 0 28px -10px rgba(220, 232, 255, 0.16),
+      0 14px 32px -18px rgba(0, 0, 0, 0.9);
+    color: var(--text-primary);
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .mate-specular-input:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.062);
+  }
+
+  .mate-specular-input:focus-within {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.078);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.28),
+      0 0 0 3px rgba(255, 255, 255, 0.045),
+      0 0 34px -8px rgba(220, 232, 255, 0.24),
+      0 14px 32px -18px rgba(0, 0, 0, 0.9);
+  }
+
+  .mate-specular-dark-input {
+    background: rgba(14, 16, 20, 0.68);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.36),
+      0 0 28px -10px rgba(220, 232, 255, 0.16),
+      0 14px 32px -18px rgba(0, 0, 0, 0.9);
+    color: var(--text-primary);
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .mate-specular-dark-input:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(18, 21, 26, 0.74);
+  }
+
+  .mate-specular-dark-input:focus-within {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(22, 25, 31, 0.82);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.3),
+      0 0 0 3px rgba(255, 255, 255, 0.045),
+      0 0 34px -8px rgba(220, 232, 255, 0.24),
+      0 14px 32px -18px rgba(0, 0, 0, 0.9);
+  }
+
+  .studio-stage-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-card);
     background: linear-gradient(
       165deg,
       rgba(24, 27, 33, 0.84) 0%,
@@ -456,12 +521,40 @@
     box-shadow: 0 34px 72px -28px rgba(0, 0, 0, 0.95);
   }
 
-  .project-stage-card-active {
+  .studio-stage-card::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    right: 2.5rem;
+    left: 2.5rem;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.35) 50%,
+      transparent 100%
+    );
+  }
+
+  .studio-stage-card-hover {
+    transition:
+      transform 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .studio-stage-card-active,
+  .studio-stage-card-hover:hover {
     border-color: rgba(255, 255, 255, 0.2);
     box-shadow:
       inset 0 0 32px rgba(220, 232, 255, 0.03),
       0 38px 84px -26px rgba(0, 0, 0, 0.96),
       0 0 42px -18px rgba(210, 224, 248, 0.18);
+  }
+
+  .studio-stage-card-hover:hover {
+    transform: translateY(-2px);
   }
 
   .project-action-btn {
@@ -687,31 +780,6 @@
     background: rgba(255, 255, 255, 0.05);
     font-weight: 600;
     color: var(--text-primary);
-  }
-
-  .blog-entry-card {
-    background: linear-gradient(
-      160deg,
-      rgba(22, 25, 31, 0.62) 0%,
-      rgba(13, 15, 20, 0.72) 100%
-    );
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow: 0 18px 42px -26px rgba(0, 0, 0, 0.85);
-    transition:
-      transform 200ms ease,
-      border-color 200ms ease,
-      background-color 200ms ease,
-      box-shadow 200ms ease;
-  }
-
-  .blog-entry-card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow:
-      0 24px 52px -24px rgba(0, 0, 0, 0.92),
-      0 0 32px -18px rgba(210, 224, 248, 0.14);
   }
 
   .blog-tag-pill {
@@ -945,6 +1013,284 @@
     background: rgba(255, 255, 255, 0.045);
     font-weight: 600;
     color: var(--text-primary);
+  }
+
+  .readme-code-block {
+    background: linear-gradient(
+      180deg,
+      rgba(22, 25, 32, 0.86) 0%,
+      rgba(13, 16, 21, 0.94) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .readme-markdown {
+    color: rgba(209, 213, 219, 0.9);
+    font-size: 0.92rem;
+    line-height: 1.68;
+    word-break: break-word;
+  }
+
+  .readme-markdown > :first-child {
+    margin-top: 0;
+  }
+
+  .readme-markdown > :last-child {
+    margin-bottom: 0;
+  }
+
+  .readme-markdown p {
+    margin: 0.85em 0;
+  }
+
+  .readme-markdown h1,
+  .readme-markdown h2,
+  .readme-markdown h3,
+  .readme-markdown h4,
+  .readme-markdown h5,
+  .readme-markdown h6 {
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    line-height: 1.28;
+    scroll-margin-top: 1.25rem;
+  }
+
+  .readme-markdown h1 {
+    margin: 0 0 0.7em;
+    padding-bottom: 0.42em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 1.55rem;
+    font-weight: 700;
+  }
+
+  .readme-markdown h2 {
+    margin: 1.6em 0 0.55em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 1.22rem;
+  }
+
+  .readme-markdown h3 {
+    margin: 1.35em 0 0.45em;
+    font-size: 1.04rem;
+  }
+
+  .readme-markdown h4,
+  .readme-markdown h5,
+  .readme-markdown h6 {
+    margin: 1.15em 0 0.4em;
+    font-size: 0.95rem;
+  }
+
+  .readme-markdown strong {
+    font-weight: 600;
+    color: #f9fafb;
+  }
+
+  .readme-markdown em {
+    color: rgba(243, 244, 246, 0.92);
+  }
+
+  .readme-markdown del {
+    color: var(--text-tertiary);
+  }
+
+  .readme-markdown ul,
+  .readme-markdown ol {
+    margin: 0.8em 0;
+    padding-left: 1.45rem;
+  }
+
+  .readme-markdown ul {
+    list-style-type: disc;
+  }
+
+  .readme-markdown ol {
+    list-style-type: decimal;
+  }
+
+  .readme-markdown li {
+    margin: 0.34em 0;
+    padding-left: 0.15rem;
+  }
+
+  .readme-markdown li::marker {
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .readme-markdown li > input[type="checkbox"] {
+    margin-right: 0.45rem;
+    accent-color: #93c5fd;
+    vertical-align: middle;
+  }
+
+  .readme-markdown a,
+  .readme-markdown .readme-static-link {
+    color: #e5edff;
+    text-decoration: underline;
+    text-decoration-color: rgba(191, 219, 254, 0.32);
+    text-underline-offset: 3px;
+    transition:
+      color 150ms ease,
+      text-decoration-color 150ms ease;
+  }
+
+  .readme-markdown a:hover {
+    color: #ffffff;
+    text-decoration-color: rgba(191, 219, 254, 0.8);
+  }
+
+  .readme-markdown :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.06);
+    padding: 0.1em 0.38em;
+    color: #f3f4f6;
+  }
+
+  .readme-markdown pre {
+    margin: 0;
+    overflow-x: auto;
+    padding: 0.95rem 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.62;
+    color: rgba(229, 231, 235, 0.92);
+  }
+
+  .readme-markdown pre code {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .readme-markdown blockquote {
+    margin: 1.05em 0;
+    border-left: 2px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.028);
+    border-radius: 0 8px 8px 0;
+    padding: 0.65rem 0.95rem;
+    color: rgba(209, 213, 219, 0.86);
+  }
+
+  .readme-markdown blockquote p {
+    margin: 0.35em 0;
+  }
+
+  .readme-markdown blockquote > :first-child {
+    margin-top: 0;
+  }
+
+  .readme-markdown blockquote > :last-child {
+    margin-bottom: 0;
+  }
+
+  .readme-markdown hr {
+    margin: 1.5em 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .readme-markdown img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    vertical-align: middle;
+  }
+
+  .readme-markdown p > img:only-child {
+    display: block;
+    margin: 1rem auto;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .readme-markdown table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .readme-markdown th,
+  .readme-markdown td {
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 0.45rem 0.65rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .readme-markdown th {
+    background: rgba(255, 255, 255, 0.045);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .readme-markdown .markdown-alert {
+    margin: 1.1em 0;
+    border-radius: 0 9px 9px 0;
+    border-left: 3px solid rgba(147, 197, 253, 0.65);
+    background: rgba(147, 197, 253, 0.06);
+    padding: 0.72rem 1rem;
+  }
+
+  .readme-markdown .markdown-alert-title {
+    margin: 0 0 0.3rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(191, 219, 254, 0.95);
+  }
+
+  .readme-markdown .markdown-alert-content > :first-child {
+    margin-top: 0;
+  }
+
+  .readme-markdown .markdown-alert-content > :last-child {
+    margin-bottom: 0;
+  }
+
+  .readme-markdown .markdown-alert-tip {
+    border-left-color: rgba(110, 231, 183, 0.65);
+    background: rgba(110, 231, 183, 0.055);
+  }
+
+  .readme-markdown .markdown-alert-tip .markdown-alert-title {
+    color: rgba(167, 243, 208, 0.95);
+  }
+
+  .readme-markdown .markdown-alert-important {
+    border-left-color: rgba(196, 181, 253, 0.65);
+    background: rgba(196, 181, 253, 0.06);
+  }
+
+  .readme-markdown .markdown-alert-important .markdown-alert-title {
+    color: rgba(221, 214, 254, 0.95);
+  }
+
+  .readme-markdown .markdown-alert-warning {
+    border-left-color: rgba(252, 211, 77, 0.65);
+    background: rgba(252, 211, 77, 0.055);
+  }
+
+  .readme-markdown .markdown-alert-warning .markdown-alert-title {
+    color: rgba(253, 230, 138, 0.95);
+  }
+
+  .readme-markdown .markdown-alert-caution {
+    border-left-color: rgba(252, 165, 165, 0.65);
+    background: rgba(252, 165, 165, 0.06);
+  }
+
+  .readme-markdown .markdown-alert-caution .markdown-alert-title {
+    color: rgba(254, 202, 202, 0.95);
   }
 
   .animate-studio-card {

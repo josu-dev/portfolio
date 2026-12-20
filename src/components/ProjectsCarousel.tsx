@@ -1,8 +1,10 @@
+import { useQuery } from "@tanstack/react-query"
 import {
   ArrowDownLeft,
   ArrowDownRight,
   ArrowUpLeft,
   ArrowUpRight,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   CircleDot,
@@ -33,10 +35,14 @@ import {
 } from "react"
 import { createPortal } from "react-dom"
 
+import { ProjectReadmeMarkdown } from "@/components/ProjectReadmeMarkdown"
+import { trackEvent } from "@/lib/analytics"
+import { projectReadmeQueryOptions } from "@/lib/project-readme"
 import {
   formatRepoSize,
   formatRepoUpdatedDate,
   formatWebsiteDisplayHost,
+  getProjectEmbeddableWebsiteUrl,
   getProjectFallbackDescription,
   getProjectWebsiteUrl,
   type ProjectRepository,
@@ -50,23 +56,33 @@ interface ProjectsCarouselProps {
   onDragStateChange?: (dragging: boolean) => void
 }
 
-interface ExpandedPreviewState {
-  project: ProjectRepository
-  url: string
-  iframe: HTMLIFrameElement
-  returnToCard: () => void
-  originRect: {
-    left: number
-    top: number
-    width: number
-    height: number
-  }
+interface PreviewOriginRect {
+  left: number
+  top: number
+  width: number
+  height: number
 }
+
+type ExpandedPreviewState =
+  | {
+      mode: "website"
+      project: ProjectRepository
+      url: string
+      iframe: HTMLIFrameElement
+      returnToCard: () => void
+      originRect: PreviewOriginRect
+    }
+  | {
+      mode: "readme"
+      project: ProjectRepository
+      originRect: PreviewOriginRect
+    }
 
 type NativeOsKind = "macos" | "windows" | "linux"
 
 const PREVIEW_DESKTOP_WIDTH = 1280
 const PREVIEW_DESKTOP_HEIGHT = 800
+const README_THUMBNAIL_WIDTH = 760
 
 // Uses moveBefore() so transferred iframes keep their browsing context and state without reloading.
 function atomicMoveChild(parent: Element, child: Node) {
@@ -172,6 +188,52 @@ function GitHubMiniIcon({ className }: { className?: string }) {
     >
       <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
     </svg>
+  )
+}
+
+function ExpandPreviewOverlay({
+  label,
+  isExpanded,
+  onClick,
+}: {
+  label: string
+  isExpanded: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick()
+      }}
+      className={cn(
+        "absolute inset-0 z-10 cursor-pointer bg-black/0 transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/70",
+        !isExpanded && "group-hover/preview:bg-black/28",
+      )}
+    >
+      {!isExpanded ? (
+        <span aria-hidden="true" className="pointer-events-none">
+          <ArrowUpLeft
+            className="absolute top-3 left-3 size-4 translate-x-2 translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
+            strokeWidth={2}
+          />
+          <ArrowUpRight
+            className="absolute top-3 right-3 size-4 -translate-x-2 translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
+            strokeWidth={2}
+          />
+          <ArrowDownLeft
+            className="absolute bottom-3 left-3 size-4 translate-x-2 -translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
+            strokeWidth={2}
+          />
+          <ArrowDownRight
+            className="absolute right-3 bottom-3 size-4 -translate-x-2 -translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
+            strokeWidth={2}
+          />
+        </span>
+      ) : null}
+    </button>
   )
 }
 
@@ -341,96 +403,177 @@ function WebsiteThumbnailPreview({
       <div ref={iframeHostRef} className="relative h-full w-full" />
 
       {isActive ? (
-        <button
-          type="button"
-          aria-label={`Expandir vista previa interactiva de ${project.displayName ?? project.name}`}
-          onClick={(e) => {
-            e.stopPropagation()
-            triggerExpand()
-          }}
-          className={cn(
-            "absolute inset-0 z-10 cursor-pointer bg-black/0 transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/70",
-            !isExpanded && "group-hover/preview:bg-black/28",
-          )}
-        >
-          {!isExpanded ? (
-            <span aria-hidden="true" className="pointer-events-none">
-              <ArrowUpLeft
-                className="absolute top-3 left-3 size-4 translate-x-2 translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
-                strokeWidth={2}
-              />
-              <ArrowUpRight
-                className="absolute top-3 right-3 size-4 -translate-x-2 translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
-                strokeWidth={2}
-              />
-              <ArrowDownLeft
-                className="absolute bottom-3 left-3 size-4 translate-x-2 -translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
-                strokeWidth={2}
-              />
-              <ArrowDownRight
-                className="absolute right-3 bottom-3 size-4 -translate-x-2 -translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
-                strokeWidth={2}
-              />
-            </span>
-          ) : null}
-        </button>
+        <ExpandPreviewOverlay
+          label={`Expandir vista previa interactiva de ${project.displayName ?? project.name}`}
+          isExpanded={isExpanded}
+          onClick={triggerExpand}
+        />
       ) : null}
     </div>
   )
 }
 
-function RepoContentPlaceholder({ project }: { project: ProjectRepository }) {
-  const kind = project.previewKind ?? "webapp"
+function RepoKindIcon({
+  kind,
+  className,
+}: {
+  kind: ProjectRepository["previewKind"]
+  className?: string
+}) {
+  if (kind === "cli")
+    return <Terminal className={className} strokeWidth={1.6} />
+  if (kind === "library") {
+    return <Package className={className} strokeWidth={1.6} />
+  }
+  if (kind === "game") {
+    return <Gamepad2 className={className} strokeWidth={1.6} />
+  }
+  if (kind === "data") {
+    return <Database className={className} strokeWidth={1.6} />
+  }
+  return <Code2 className={className} strokeWidth={1.6} />
+}
 
-  const Icon =
-    kind === "cli"
-      ? Terminal
-      : kind === "library"
-        ? Package
-        : kind === "game"
-          ? Gamepad2
-          : kind === "data"
-            ? Database
-            : Code2
+function ReadmeThumbnailPreview({
+  project,
+  isActive,
+  isExpanded,
+  shouldLoadReadme,
+  onExpand,
+}: {
+  project: ProjectRepository
+  isActive: boolean
+  isExpanded: boolean
+  shouldLoadReadme: boolean
+  onExpand: (rect: DOMRect) => void
+}) {
+  const frameBoxRef = useRef<HTMLDivElement | null>(null)
+  const [viewportWidth, setViewportWidth] = useState(460)
+
+  const readmeQuery = useQuery(
+    projectReadmeQueryOptions(project, shouldLoadReadme || isExpanded),
+  )
+
+  useEffect(() => {
+    const el = frameBoxRef.current
+    if (!el) return
+    const update = () => {
+      if (el.clientWidth > 0) {
+        setViewportWidth(el.clientWidth)
+      }
+    }
+    update()
+    const ro =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null
+    ro?.observe(el)
+    return () => ro?.disconnect()
+  }, [])
+
+  const scale = viewportWidth / README_THUMBNAIL_WIDTH
+
+  const triggerExpand = () => {
+    if (!isActive) return
+    const rect = frameBoxRef.current?.getBoundingClientRect()
+    if (!rect) return
+    onExpand(rect)
+  }
 
   return (
     <div
-      className="relative flex h-[188px] w-full flex-col items-center justify-center overflow-hidden rounded-[12px] border border-white/8 bg-[#090b10]/92 px-5 text-center sm:h-[212px]"
-      style={{
-        backgroundImage:
-          "radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px)",
-        backgroundSize: "18px 18px",
-      }}
+      ref={frameBoxRef}
+      className={cn(
+        "group/preview relative h-[188px] w-full overflow-hidden rounded-[12px] bg-[#080a0e] shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_10px_28px_-12px_rgba(0,0,0,0.85)] transition-all duration-200 sm:h-[212px]",
+        isActive &&
+          "hover:shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_14px_34px_-12px_rgba(0,0,0,0.92)]",
+      )}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_45%,rgba(220,232,255,0.065),transparent_72%)]"
-      />
-
-      <div className="relative z-10 flex flex-col items-center gap-2.5">
-        <div className="flex size-11 items-center justify-center rounded-[12px] border border-white/10 bg-white/[0.04]">
-          <Icon className="size-5 text-text-secondary/85" strokeWidth={1.6} />
-        </div>
-
-        <div className="flex flex-col items-center gap-1">
-          <span className="text-[12.5px] font-medium text-text-primary/85">
-            Repositorio de código abierto
-          </span>
-          <span className="max-w-[340px] truncate font-mono text-[10.5px] text-text-tertiary">
-            github.com/josu-dev/{project.name}
-            {project.primaryLanguage ? ` · ${project.primaryLanguage}` : ""}
+      {isExpanded ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.06),transparent_68%)]"
+        >
+          <BookOpen className="size-4 text-text-secondary/75" />
+          <span className="font-mono text-[10.5px] text-text-tertiary">
+            Abierto en lector de README
           </span>
         </div>
+      ) : readmeQuery.data ? (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 select-none"
+            style={{
+              width: `${README_THUMBNAIL_WIDTH}px`,
+              transform: `scale(${scale})`,
+              transformOrigin: "top left",
+            }}
+          >
+            <div className="px-7 pt-5 pb-12">
+              <ProjectReadmeMarkdown
+                markdown={readmeQuery.data.markdown}
+                owner={readmeQuery.data.owner}
+                repo={readmeQuery.data.repo}
+                branch={readmeQuery.data.branch}
+              />
+            </div>
+          </div>
 
-        <span className="mt-0.5 rounded-full border border-white/8 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] text-text-tertiary">
-          Sin sitio web vinculado
-        </span>
-      </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#080a0e] via-[#080a0e]/78 to-transparent"
+          />
+        </>
+      ) : readmeQuery.isError ? (
+        <div
+          className="relative flex h-full w-full flex-col items-center justify-center px-5 text-center"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px)",
+            backgroundSize: "18px 18px",
+          }}
+        >
+          <div className="relative z-10 flex flex-col items-center gap-2">
+            <div className="flex size-10 items-center justify-center rounded-[11px] border border-white/10 bg-white/[0.04]">
+              <RepoKindIcon
+                kind={project.previewKind}
+                className="size-4.5 text-text-secondary/85"
+              />
+            </div>
+            <span className="text-[12px] font-medium text-text-primary/85">
+              README no disponible
+            </span>
+            <span className="max-w-[320px] truncate font-mono text-[10px] text-text-tertiary">
+              github.com/josu-dev/{project.name}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.06),transparent_68%)]"
+        >
+          <Loader2
+            className="size-5 animate-spin text-text-secondary/80"
+            strokeWidth={1.75}
+          />
+          <span className="font-mono text-[10.5px] text-text-tertiary">
+            README.md · {project.name}
+          </span>
+        </div>
+      )}
+
+      {isActive ? (
+        <ExpandPreviewOverlay
+          label={`Leer README de ${project.displayName ?? project.name}`}
+          isExpanded={isExpanded}
+          onClick={triggerExpand}
+        />
+      ) : null}
     </div>
   )
 }
 
-function ExpandedWebsiteModal({
+function ExpandedPreviewModal({
   preview,
   nativeOs,
   onClose,
@@ -440,6 +583,7 @@ function ExpandedWebsiteModal({
   onClose: () => void
 }) {
   const modalIframeSlotRef = useRef<HTMLDivElement | null>(null)
+  const readmeScrollRef = useRef<HTMLDivElement | null>(null)
   const [entered, setEntered] = useState(false)
   const [closing, setClosing] = useState(false)
   const [isMaximized, setIsMaximized] = useState(false)
@@ -448,8 +592,20 @@ function ExpandedWebsiteModal({
   const closeTimerRef = useRef<number | null>(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
-  const returnToCardRef = useRef(preview.returnToCard)
-  returnToCardRef.current = preview.returnToCard
+  const returnToCardRef = useRef<(() => void) | null>(
+    preview.mode === "website" ? preview.returnToCard : null,
+  )
+  returnToCardRef.current =
+    preview.mode === "website" ? preview.returnToCard : null
+
+  const {
+    data: readmeData,
+    isError: isReadmeError,
+    isFetching: isReadmeFetching,
+    refetch: refetchReadme,
+  } = useQuery(
+    projectReadmeQueryOptions(preview.project, preview.mode === "readme"),
+  )
 
   const initialTransform = useMemo(() => {
     if (typeof window === "undefined") return "scale(0.92)"
@@ -475,16 +631,18 @@ function ExpandedWebsiteModal({
   const restoreIframeToCard = useCallback(() => {
     if (returnedRef.current) return
     returnedRef.current = true
-    returnToCardRef.current()
+    returnToCardRef.current?.()
   }, [])
+
+  const websiteIframe = preview.mode === "website" ? preview.iframe : null
 
   useLayoutEffect(() => {
     returnedRef.current = false
     const slot = modalIframeSlotRef.current
-    if (slot && preview.iframe) {
-      preview.iframe.style.opacity = "1"
-      applyExpandedIframeStyles(preview.iframe)
-      atomicMoveChild(slot, preview.iframe)
+    if (slot && websiteIframe) {
+      websiteIframe.style.opacity = "1"
+      applyExpandedIframeStyles(websiteIframe)
+      atomicMoveChild(slot, websiteIframe)
     }
 
     const id = window.requestAnimationFrame(() => {
@@ -495,7 +653,7 @@ function ExpandedWebsiteModal({
       window.cancelAnimationFrame(id)
       restoreIframeToCard()
     }
-  }, [preview.iframe, restoreIframeToCard])
+  }, [websiteIframe, restoreIframeToCard])
 
   const triggerClose = useCallback(() => {
     if (closingRef.current) return
@@ -510,8 +668,12 @@ function ExpandedWebsiteModal({
   }, [restoreIframeToCard])
 
   const handleReload = useCallback(() => {
-    preview.iframe.src = preview.url
-  }, [preview.iframe, preview.url])
+    if (preview.mode === "website") {
+      preview.iframe.src = preview.url
+      return
+    }
+    void refetchReadme()
+  }, [preview, refetchReadme])
 
   const toggleMaximize = useCallback(() => {
     setIsMaximized((prev) => !prev)
@@ -538,7 +700,21 @@ function ExpandedWebsiteModal({
     }
   }, [])
 
+  const isReadmeMode = preview.mode === "readme"
   const windowTitle = preview.project.displayName ?? preview.project.name
+  const displayTitle = isReadmeMode
+    ? `${windowTitle} · ${readmeData?.fileName ?? "README.md"}`
+    : windowTitle
+  const externalUrl =
+    preview.mode === "website"
+      ? preview.url
+      : (readmeData?.githubUrl ?? `${preview.project.url}#readme`)
+  const externalTitle = isReadmeMode
+    ? "Abrir README en GitHub"
+    : "Abrir en nueva pestaña"
+  const reloadLabel = isReadmeMode ? "Recargar README" : "Recargar sitio"
+  const isReloading = isReadmeMode && isReadmeFetching
+  const externalWebsiteUrl = getProjectWebsiteUrl(preview.project)
   const windowRadiusClass =
     nativeOs === "windows" ? "rounded-[10px]" : "rounded-[14px]"
 
@@ -552,7 +728,11 @@ function ExpandedWebsiteModal({
       <button
         type="button"
         tabIndex={-1}
-        aria-label={`Cerrar vista previa interactiva de ${windowTitle}`}
+        aria-label={
+          isReadmeMode
+            ? `Cerrar lector de README de ${windowTitle}`
+            : `Cerrar vista previa interactiva de ${windowTitle}`
+        }
         onClick={triggerClose}
         className={cn(
           "absolute inset-0 cursor-default border-0 p-0 transition-all duration-300 ease-out",
@@ -564,7 +744,11 @@ function ExpandedWebsiteModal({
       <dialog
         open
         aria-modal="true"
-        aria-label={`Vista previa interactiva de ${windowTitle}`}
+        aria-label={
+          isReadmeMode
+            ? `README de ${windowTitle}`
+            : `Vista previa interactiva de ${windowTitle}`
+        }
         style={{
           transform: entered
             ? "translate3d(0px, 0px, 0) scale(1)"
@@ -623,7 +807,7 @@ function ExpandedWebsiteModal({
             </div>
 
             <span className="pointer-events-none absolute inset-x-28 truncate text-center text-[12.5px] font-medium text-text-primary/90">
-              {windowTitle}
+              {displayTitle}
             </span>
 
             <div className="z-10 flex shrink-0 items-center gap-1">
@@ -631,16 +815,18 @@ function ExpandedWebsiteModal({
                 type="button"
                 onClick={handleReload}
                 title="Recargar"
-                aria-label="Recargar sitio"
+                aria-label={reloadLabel}
                 className="inline-flex size-7 cursor-pointer items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/[0.08] hover:text-text-primary"
               >
-                <RotateCw className="size-3.5" />
+                <RotateCw
+                  className={cn("size-3.5", isReloading && "animate-spin")}
+                />
               </button>
               <a
-                href={preview.url}
+                href={externalUrl}
                 target="_blank"
                 rel="noreferrer"
-                title="Abrir en nueva pestaña"
+                title={externalTitle}
                 className="inline-flex size-7 items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/[0.08] hover:text-text-primary"
               >
                 <ExternalLink className="size-3.5" />
@@ -653,9 +839,13 @@ function ExpandedWebsiteModal({
             className="os-native-titlebar relative flex h-10 shrink-0 items-center justify-between gap-2 pl-3.5 select-none"
           >
             <div className="flex min-w-0 items-center gap-2">
-              <Globe className="size-3.5 shrink-0 text-text-secondary/80" />
+              {isReadmeMode ? (
+                <BookOpen className="size-3.5 shrink-0 text-text-secondary/80" />
+              ) : (
+                <Globe className="size-3.5 shrink-0 text-text-secondary/80" />
+              )}
               <span className="truncate text-[12px] font-medium text-text-primary/90">
-                {windowTitle}
+                {displayTitle}
               </span>
             </div>
 
@@ -664,16 +854,18 @@ function ExpandedWebsiteModal({
                 type="button"
                 onClick={handleReload}
                 title="Recargar"
-                aria-label="Recargar sitio"
+                aria-label={reloadLabel}
                 className="mr-0.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-[5px] text-text-secondary transition-colors hover:bg-white/[0.08] hover:text-text-primary"
               >
-                <RotateCw className="size-3.5" />
+                <RotateCw
+                  className={cn("size-3.5", isReloading && "animate-spin")}
+                />
               </button>
               <a
-                href={preview.url}
+                href={externalUrl}
                 target="_blank"
                 rel="noreferrer"
-                title="Abrir en nueva pestaña"
+                title={externalTitle}
                 className="mr-1.5 inline-flex size-7 items-center justify-center rounded-[5px] text-text-secondary transition-colors hover:bg-white/[0.08] hover:text-text-primary"
               >
                 <ExternalLink className="size-3.5" />
@@ -725,16 +917,18 @@ function ExpandedWebsiteModal({
                 type="button"
                 onClick={handleReload}
                 title="Recargar"
-                aria-label="Recargar sitio"
+                aria-label={reloadLabel}
                 className="inline-flex size-7 cursor-pointer items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/[0.09] hover:text-text-primary"
               >
-                <RotateCw className="size-3.5" />
+                <RotateCw
+                  className={cn("size-3.5", isReloading && "animate-spin")}
+                />
               </button>
               <a
-                href={preview.url}
+                href={externalUrl}
                 target="_blank"
                 rel="noreferrer"
-                title="Abrir en nueva pestaña"
+                title={externalTitle}
                 className="inline-flex size-7 items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/[0.09] hover:text-text-primary"
               >
                 <ExternalLink className="size-3.5" />
@@ -742,7 +936,7 @@ function ExpandedWebsiteModal({
             </div>
 
             <span className="pointer-events-none absolute inset-x-28 truncate text-center text-[12.5px] font-medium text-text-primary/90">
-              {windowTitle}
+              {displayTitle}
             </span>
 
             <div className="z-10 flex shrink-0 items-center gap-1.5">
@@ -777,10 +971,107 @@ function ExpandedWebsiteModal({
           </div>
         )}
 
-        <div
-          ref={modalIframeSlotRef}
-          className="relative flex-1 overflow-hidden bg-[#080a0e]"
-        />
+        {preview.mode === "website" ? (
+          <div
+            ref={modalIframeSlotRef}
+            className="relative flex-1 overflow-hidden bg-[#080a0e]"
+          />
+        ) : (
+          <div
+            ref={readmeScrollRef}
+            className="mate-chat-scroll relative flex-1 overflow-y-auto bg-[#090b0f]"
+          >
+            <div className="mx-auto w-full max-w-[780px] px-5 py-6 sm:px-9 sm:py-8">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
+                <div className="flex min-w-0 items-center gap-2 font-mono text-[11.5px] text-text-tertiary">
+                  <BookOpen className="size-3.5 shrink-0 text-text-secondary" />
+                  <span className="truncate text-text-secondary">
+                    {readmeData?.owner ?? "josu-dev"}/
+                    {readmeData?.repo ?? preview.project.name}
+                  </span>
+                  <span className="text-white/25">/</span>
+                  <span className="text-text-primary/90">
+                    {readmeData?.fileName ?? "README.md"}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {externalWebsiteUrl ? (
+                    <a
+                      href={externalWebsiteUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="project-action-btn inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[11.5px] font-medium text-text-secondary hover:text-text-primary"
+                    >
+                      <span>Web</span>
+                      <ArrowUpRight className="size-3" />
+                    </a>
+                  ) : null}
+                  <a
+                    href={preview.project.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="project-action-btn inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[11.5px] font-medium text-text-secondary hover:text-text-primary"
+                  >
+                    <GitHubMiniIcon className="size-3" />
+                    <span>GitHub</span>
+                  </a>
+                </div>
+              </div>
+
+              {readmeData ? (
+                <ProjectReadmeMarkdown
+                  markdown={readmeData.markdown}
+                  owner={readmeData.owner}
+                  repo={readmeData.repo}
+                  branch={readmeData.branch}
+                  interactive
+                  scrollContainerRef={readmeScrollRef}
+                />
+              ) : isReadmeError ? (
+                <div className="flex min-h-[280px] flex-col items-center justify-center gap-4 text-center">
+                  <div className="flex flex-col items-center gap-1.5">
+                    <p className="text-[14px] font-medium text-text-primary">
+                      No se pudo cargar el README desde GitHub
+                    </p>
+                    <p className="max-w-[440px] text-[12.5px] leading-relaxed text-text-secondary">
+                      {getProjectFallbackDescription(preview.project)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void refetchReadme()}
+                      className="project-action-btn inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-3 text-[12px] font-medium text-text-primary"
+                    >
+                      <RotateCw className="size-3.5" />
+                      <span>Reintentar</span>
+                    </button>
+                    <a
+                      href={preview.project.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="project-action-btn inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[12px] font-medium text-text-secondary hover:text-text-primary"
+                    >
+                      <GitHubMiniIcon className="size-3.5" />
+                      <span>Ver en GitHub</span>
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex min-h-[280px] flex-col items-center justify-center gap-2.5 text-center">
+                  <Loader2
+                    className="size-5 animate-spin text-text-secondary/80"
+                    strokeWidth={1.75}
+                  />
+                  <span className="font-mono text-[11.5px] text-text-tertiary">
+                    Cargando README.md…
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </dialog>
     </div>,
     document.body,
@@ -795,6 +1086,7 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
   shouldLoadFrame,
   onSelectIndex,
   onExpandWebsite,
+  onExpandReadme,
 }: {
   project: ProjectRepository
   index: number
@@ -809,12 +1101,17 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
     returnToCard: () => void,
     rect: DOMRect,
   ) => void
+  onExpandReadme: (project: ProjectRepository, rect: DOMRect) => void
 }) {
   const description = useMemo(
     () => getProjectFallbackDescription(project),
     [project],
   )
   const websiteUrl = useMemo(() => getProjectWebsiteUrl(project), [project])
+  const embeddableWebsiteUrl = useMemo(
+    () => getProjectEmbeddableWebsiteUrl(project),
+    [project],
+  )
   const lastUpdated = useMemo(
     () => formatRepoUpdatedDate(project.pushedAt || project.updatedAt),
     [project.pushedAt, project.updatedAt],
@@ -841,8 +1138,8 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
     <div className="flex w-full flex-col select-none">
       <article
         className={cn(
-          "project-stage-card relative overflow-hidden rounded-[16px] p-4 sm:p-5",
-          isActive && "project-stage-card-active",
+          "studio-stage-card p-4 sm:p-5",
+          isActive && "studio-stage-card-active",
         )}
       >
         {!isActive ? (
@@ -853,10 +1150,6 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
             className="absolute inset-0 z-20 cursor-pointer rounded-[16px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/70"
           />
         ) : null}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
-        />
 
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-3">
@@ -890,19 +1183,31 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
         </div>
 
         <div className="mt-3.5">
-          {websiteUrl ? (
+          {embeddableWebsiteUrl ? (
             <WebsiteThumbnailPreview
               project={project}
-              websiteUrl={websiteUrl}
+              websiteUrl={embeddableWebsiteUrl}
               isActive={isActive}
               isExpanded={isExpanded}
               shouldLoadFrame={shouldLoadFrame}
               onExpand={(iframe, returnToCard, rect) =>
-                onExpandWebsite(project, websiteUrl, iframe, returnToCard, rect)
+                onExpandWebsite(
+                  project,
+                  embeddableWebsiteUrl,
+                  iframe,
+                  returnToCard,
+                  rect,
+                )
               }
             />
           ) : (
-            <RepoContentPlaceholder project={project} />
+            <ReadmeThumbnailPreview
+              project={project}
+              isActive={isActive}
+              isExpanded={isExpanded}
+              shouldLoadReadme={shouldLoadFrame}
+              onExpand={(rect) => onExpandReadme(project, rect)}
+            />
           )}
         </div>
 
@@ -918,7 +1223,12 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
                   if (!isActive) {
                     e.preventDefault()
                     onSelectIndex(index)
+                    return
                   }
+                  trackEvent("project_link_clicked", {
+                    project_id: project.id,
+                    link_type: "web",
+                  })
                 }}
                 className="group/web project-action-btn inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[12px] font-medium text-text-primary"
               >
@@ -936,7 +1246,12 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
                 if (!isActive) {
                   e.preventDefault()
                   onSelectIndex(index)
+                  return
                 }
+                trackEvent("project_link_clicked", {
+                  project_id: project.id,
+                  link_type: "github",
+                })
               }}
               className="project-action-btn inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[12px] font-medium text-text-secondary hover:text-text-primary"
             >
@@ -1148,11 +1463,37 @@ export function ProjectsCarousel({
       rect: DOMRect,
     ) => {
       if (justDraggedRef.current) return
+      trackEvent("project_preview_expanded", {
+        project_id: project.id,
+        mode: "website",
+      })
       setExpandedPreview({
+        mode: "website",
         project,
         url,
         iframe,
         returnToCard,
+        originRect: {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+        },
+      })
+    },
+    [],
+  )
+
+  const handleExpandReadme = useCallback(
+    (project: ProjectRepository, rect: DOMRect) => {
+      if (justDraggedRef.current) return
+      trackEvent("project_preview_expanded", {
+        project_id: project.id,
+        mode: "readme",
+      })
+      setExpandedPreview({
+        mode: "readme",
+        project,
         originRect: {
           left: rect.left,
           top: rect.top,
@@ -1393,6 +1734,7 @@ export function ProjectsCarousel({
                     shouldLoadFrame={shouldLoadFrame}
                     onSelectIndex={handleCardSelect}
                     onExpandWebsite={handleExpandWebsite}
+                    onExpandReadme={handleExpandReadme}
                   />
                   {dimAmount > 0.01 ? (
                     <div
@@ -1438,7 +1780,7 @@ export function ProjectsCarousel({
       </section>
 
       {expandedPreview ? (
-        <ExpandedWebsiteModal
+        <ExpandedPreviewModal
           preview={expandedPreview}
           nativeOs={nativeOs}
           onClose={() => setExpandedPreview(null)}
