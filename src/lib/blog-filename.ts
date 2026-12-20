@@ -2,7 +2,7 @@ const BLOG_FILENAME_PREFIX_PATTERN = /^(\d{4}-\d{2}-\d{2})-(\d+)-(.+)$/
 
 export interface ParsedBlogFilename {
   slug: string
-  publishedAt?: string
+  datePrefix?: string
   sequence: number
 }
 
@@ -23,11 +23,11 @@ export function parseBlogFilename(filePath: string): ParsedBlogFilename {
     }
   }
 
-  const [, publishedAt, rawSequence, cleanBasename] = match
+  const [, datePrefix, rawSequence, cleanBasename] = match
 
   return {
     slug: [...segments, cleanBasename].join("/"),
-    publishedAt,
+    datePrefix,
     sequence: Number.parseInt(rawSequence, 10),
   }
 }

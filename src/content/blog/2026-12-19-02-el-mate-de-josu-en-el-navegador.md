@@ -1,9 +1,9 @@
 ---
-title: "El mate de Josu: IA 100% en el navegador con TanStack AI y WebGPU"
+title: "El Mate de Josu: IA 100% en el navegador con TanStack AI y WebGPU"
 subtitle: "Cómo combinamos Chrome Prompt API, WebLLM local y una escena 3D persistente en TanStack Start desplegada en Cloudflare Workers."
 category: "Arquitectura"
-publishedAt: "2026-01-18"
-dateLabel: "18 de enero"
+draft: true
+draftedAt: "2026-12-19T12:42:58Z"
 readingTimeMinutes: 5
 tags:
   - TanStackStart
@@ -16,9 +16,9 @@ repoLabel: "Ver repos en GitHub"
 mateGreeting: "¡Ey! Este post habla de cómo funciono por dentro. 🧉 Preguntame sobre WebGPU, Prompt API o cómo mantengo la escena 3D al navegar."
 quickPrompts:
   - label: "¿Cómo elegís el motor de IA?"
-    prompt: "¿Cómo decide El mate de Josu si usar Chrome Prompt API, WebLLM o el modo instantáneo local?"
+    prompt: "¿Cómo decide el Mate de Josu si usar Chrome Prompt API, WebLLM o el modo instantáneo local?"
   - label: "¿Cómo funciona la escena 3D?"
-    prompt: "¿Cómo se mantiene viva la escena 3D de El mate de Josu cuando navegás entre rutas en TanStack Start?"
+    prompt: "¿Cómo se mantiene viva la escena 3D del Mate de Josu cuando navegás entre rutas en TanStack Start?"
   - label: "¿Qué corre en Cloudflare?"
     prompt: "¿Qué parte de este portfolio se prerenderiza estáticamente y qué corre en Cloudflare Workers?"
   - label: "Ver código en GitHub"

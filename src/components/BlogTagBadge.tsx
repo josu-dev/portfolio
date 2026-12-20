@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { X } from "lucide-react"
 
+import { trackEvent } from "@/lib/analytics"
 import { getTagAccentColor, sanitizeBlogTag } from "@/lib/blog-tags"
 import { cn } from "@/lib/utils"
 
@@ -63,7 +64,13 @@ export function BlogTagBadge({
         aria-pressed={active}
         aria-label={label}
         title={label}
-        onClick={() => onClick(cleanTag)}
+        onClick={() => {
+          trackEvent("blog_tag_filtered", {
+            tag: cleanTag,
+            action: active ? "clear" : "apply",
+          })
+          onClick(cleanTag)
+        }}
         className={sharedClassName}
       >
         {content}
@@ -80,6 +87,12 @@ export function BlogTagBadge({
       data-active={active ? "true" : undefined}
       aria-label={label}
       title={label}
+      onClick={() => {
+        trackEvent("blog_tag_filtered", {
+          tag: cleanTag,
+          action: active ? "clear" : "apply",
+        })
+      }}
       className={sharedClassName}
     >
       {content}

@@ -1,9 +1,11 @@
 import { Link, createFileRoute, useHydrated } from "@tanstack/react-router"
 import { ArrowRight, RotateCcw } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 
 import { BlogCompanionColumn } from "@/components/BlogCompanionColumn"
 import { BlogTagBadge } from "@/components/BlogTagBadge"
+import { RelativeTime } from "@/components/RelativeTime"
+import { trackEvent } from "@/lib/analytics"
 import { BLOG_POSTS, resolveCanonicalBlogTag } from "@/lib/blog"
 import { blogTagsMatch, postHasBlogTag, sanitizeBlogTag } from "@/lib/blog-tags"
 import {
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
       {
-        title: "Blog · Josu & El mate de Josu",
+        title: "Blog · Josu & El Mate de Josu",
       },
       {
         name: "description",
@@ -33,6 +35,56 @@ export const Route = createFileRoute("/blog/")({
   }),
   component: BlogIndexPage,
 })
+
+function CollapsibleCardSlot({
+  open,
+  children,
+}: {
+  open: boolean
+  children: ReactNode
+}) {
+  const [prevOpen, setPrevOpen] = useState(open)
+  const [clipOverflow, setClipOverflow] = useState(!open)
+
+  if (prevOpen !== open) {
+    setPrevOpen(open)
+    setClipOverflow(true)
+  }
+
+  useEffect(() => {
+    if (!open || !clipOverflow) return
+    const timer = window.setTimeout(() => {
+      setClipOverflow(false)
+    }, 320)
+    return () => window.clearTimeout(timer)
+  }, [open, clipOverflow])
+
+  return (
+    <div
+      inert={!open}
+      aria-hidden={!open}
+      onTransitionEnd={(e) => {
+        if (
+          e.target === e.currentTarget &&
+          e.propertyName === "grid-template-rows" &&
+          open
+        ) {
+          setClipOverflow(false)
+        }
+      }}
+      className={cn(
+        "-mx-4 grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+        open
+          ? "grid-rows-[1fr] opacity-100"
+          : "pointer-events-none grid-rows-[0fr] opacity-0",
+      )}
+    >
+      <div className={cn("min-h-0", clipOverflow && "overflow-hidden")}>
+        {children}
+      </div>
+    </div>
+  )
+}
 
 function BlogIndexPage() {
   const { tag: searchTagParam } = Route.useSearch()
@@ -127,18 +179,27 @@ function BlogIndexPage() {
                         size="sm"
                       />
                       <span className="text-text-tertiary">
-                        · {matchingCount}{" "}
-                        {matchingCount === 1 ? "artículo" : "artículos"}
+                        <span aria-hidden="true">({matchingCount})</span>
+                        <span className="sr-only">
+                          {matchingCount}{" "}
+                          {matchingCount === 1 ? "artículo" : "artículos"}
+                        </span>
                       </span>
                     </div>
 
                     <Link
                       to="/blog"
                       search={{}}
+                      onClick={() => {
+                        trackEvent("blog_tag_filtered", {
+                          tag: bannerTag,
+                          action: "clear",
+                        })
+                      }}
                       className="inline-flex items-center gap-1.5 text-[12px] font-medium text-text-secondary transition-colors hover:text-text-primary"
                     >
-                      <RotateCcw className="size-3" />
                       <span>Ver todos</span>
+                      <RotateCcw className="size-3" aria-hidden="true" />
                     </Link>
                   </div>
                 ) : null}
@@ -163,34 +224,30 @@ function BlogIndexPage() {
                   style={{ animationDelay: `${180 + index * 65}ms` }}
                   className="animate-studio-rise"
                 >
-                  <div
-                    inert={!isVisible}
-                    aria-hidden={!isVisible}
-                    className={cn(
-                      "-mx-4 grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                      isVisible
-                        ? "grid-rows-[1fr] opacity-100"
-                        : "pointer-events-none grid-rows-[0fr] opacity-0",
-                    )}
-                  >
-                    <div className="min-h-0 overflow-hidden">
-                      <div
-                        className={cn(
-                          "px-4 pt-1 pb-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                          isVisible
-                            ? "translate-y-0 scale-100"
-                            : "-translate-y-1.5 scale-[0.985]",
-                        )}
-                      >
-                        <article className="blog-entry-card group relative flex flex-col rounded-[14px] p-5 focus-within:border-white/24 sm:p-6">
+                  <CollapsibleCardSlot open={isVisible}>
+                    <div
+                      className={cn(
+                        "px-4 pt-1 pb-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                        isVisible
+                          ? "translate-y-0 scale-100"
+                          : "-translate-y-1.5 scale-[0.985]",
+                      )}
+                    >
+                      <article className="studio-stage-card studio-stage-card-hover group flex flex-col p-4 focus-within:border-white/24 sm:p-5">
+                        <div className="flex items-start justify-between gap-3">
                           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] font-medium tracking-[0.06em] text-text-tertiary uppercase">
                             <span>{post.category}</span>
                             <span className="opacity-40" aria-hidden="true">
                               |
                             </span>
-                            <span className="tracking-normal normal-case">
-                              {post.dateLabel}
-                            </span>
+                            <RelativeTime
+                              dateTime={post.displayAt}
+                              fallbackLabel={post.dateLabel}
+                              tooltipPrefix={
+                                post.draft ? "Borrador desde" : "Publicado el"
+                              }
+                              className="relative z-10 tracking-normal normal-case"
+                            />
                             <span className="opacity-40" aria-hidden="true">
                               |
                             </span>
@@ -199,81 +256,99 @@ function BlogIndexPage() {
                             </span>
                           </div>
 
-                          <h2 className="mt-2.5 text-[20px] leading-[1.24] font-bold tracking-[-0.024em] text-text-primary transition-colors group-hover:text-white sm:text-[22px]">
-                            <Link
-                              to="/blog/$slug"
-                              params={{ slug: post.slug }}
-                              className="after:absolute after:inset-0 after:rounded-[14px] after:content-[''] focus-visible:outline-none"
-                            >
-                              {post.title}
-                            </Link>
-                          </h2>
-
-                          <p className="mt-2 text-[14px] leading-[1.6] text-text-secondary">
-                            {post.subtitle}
-                          </p>
-
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                            <div className="relative z-10 flex flex-wrap items-center gap-1.5">
-                              {post.tags.map((tag) => (
-                                <BlogTagBadge
-                                  key={tag}
-                                  tag={tag}
-                                  active={
-                                    activeTagParam
-                                      ? blogTagsMatch(tag, activeTagParam)
-                                      : false
-                                  }
-                                  size="sm"
-                                />
-                              ))}
-                            </div>
-
-                            <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-text-secondary transition-colors group-hover:text-text-primary">
-                              <span>Leer artículo</span>
-                              <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                          {post.draft ? (
+                            <span className="inline-flex shrink-0 items-center rounded-full border border-amber-400/24 bg-amber-500/[0.08] px-2 py-0.5 text-[10px] font-medium tracking-[0.06em] text-amber-300 uppercase">
+                              Borrador
                             </span>
+                          ) : null}
+                        </div>
+
+                        <h2 className="mt-2.5 text-[20px] leading-[1.24] font-bold tracking-[-0.024em] text-text-primary transition-colors group-hover:text-white sm:text-[22px]">
+                          <Link
+                            to="/blog/$slug"
+                            params={{ slug: post.slug }}
+                            className="after:absolute after:inset-0 after:rounded-[16px] after:content-[''] focus-visible:outline-none"
+                          >
+                            {post.title}
+                          </Link>
+                        </h2>
+
+                        <p className="mt-2 text-[14px] leading-[1.6] text-text-secondary">
+                          {post.subtitle}
+                        </p>
+
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                          <div className="relative z-10 flex flex-wrap items-center gap-1.5">
+                            {post.tags.map((tag) => (
+                              <BlogTagBadge
+                                key={tag}
+                                tag={tag}
+                                active={
+                                  activeTagParam
+                                    ? blogTagsMatch(tag, activeTagParam)
+                                    : false
+                                }
+                                size="sm"
+                              />
+                            ))}
                           </div>
-                        </article>
-                      </div>
+
+                          <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-text-secondary transition-colors group-hover:text-text-primary">
+                            <span>Leer artículo</span>
+                            <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                          </span>
+                        </div>
+                      </article>
                     </div>
-                  </div>
+                  </CollapsibleCardSlot>
                 </div>
               )
             })}
 
-            <div
-              inert={!isEmptyFilter}
-              aria-hidden={!isEmptyFilter}
-              className={cn(
-                "-mx-4 grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                isEmptyFilter
-                  ? "grid-rows-[1fr] opacity-100"
-                  : "pointer-events-none grid-rows-[0fr] opacity-0",
-              )}
-            >
-              <div className="min-h-0 overflow-hidden">
-                <div className="px-4 pt-1 pb-4">
-                  <div className="blog-entry-card flex flex-col items-start gap-3 rounded-[14px] p-6">
-                    <p className="text-[14.5px] leading-[1.6] text-text-secondary">
-                      No hay artículos publicados con la etiqueta{" "}
-                      <span className="font-medium text-text-primary">
-                        #{bannerTag}
-                      </span>
-                      .
-                    </p>
-                    <Link
-                      to="/blog"
-                      search={{}}
-                      className="studio-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium"
-                    >
-                      <RotateCcw className="size-3.5" />
-                      <span>Ver todos los artículos</span>
-                    </Link>
-                  </div>
+            {BLOG_POSTS.length === 0 && !isFiltered ? (
+              <div
+                style={{ animationDelay: "180ms" }}
+                className="animate-studio-rise pt-1 pb-4"
+              >
+                <div className="studio-stage-card flex flex-col items-start gap-2.5 p-4 sm:p-5">
+                  <p className="text-[15px] font-semibold tracking-[-0.015em] text-text-primary">
+                    Próximamente
+                  </p>
+                  <p className="text-[14px] leading-[1.6] text-text-secondary">
+                    Todavía no hay artículos publicados. Los primeros borradores
+                    del estudio están en preparación.
+                  </p>
                 </div>
               </div>
-            </div>
+            ) : null}
+
+            <CollapsibleCardSlot open={isEmptyFilter}>
+              <div className="px-4 pt-1 pb-4">
+                <div className="studio-stage-card flex flex-col items-start gap-3 p-4 sm:p-5">
+                  <p className="text-[14.5px] leading-[1.6] text-text-secondary">
+                    No hay artículos publicados con la etiqueta{" "}
+                    <span className="font-medium text-text-primary">
+                      #{bannerTag}
+                    </span>
+                    .
+                  </p>
+                  <Link
+                    to="/blog"
+                    search={{}}
+                    onClick={() => {
+                      trackEvent("blog_tag_filtered", {
+                        tag: bannerTag ?? "all",
+                        action: "clear",
+                      })
+                    }}
+                    className="studio-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium"
+                  >
+                    <RotateCcw className="size-3.5" />
+                    <span>Ver todos los artículos</span>
+                  </Link>
+                </div>
+              </div>
+            </CollapsibleCardSlot>
           </div>
         </section>
 
@@ -281,8 +356,8 @@ function BlogIndexPage() {
           sessionKey="blog-index"
           greeting={MATE_BLOG_INDEX_GREETING}
           quickChips={BLOG_INDEX_QUICK_CHIPS}
-          placeholder="Preguntale a El mate de Josu sobre el blog..."
-          caption="El mate de Josu · Explorador de notas del estudio"
+          placeholder="Preguntale al Mate de Josu sobre el blog..."
+          caption="El Mate de Josu · Explorador de notas del estudio"
         />
       </div>
     </main>

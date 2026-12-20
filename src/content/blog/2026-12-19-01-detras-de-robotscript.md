@@ -3,8 +3,8 @@ title: "Detrás de RobotScript: Diseñando un IDE educativo moderno para la UNLP
 subtitle: "Cómo transformamos un entorno heredado en Java a una plataforma web con intérprete y simulación de robots en tiempo real."
 kicker: "BLOG · OPEN SOURCE · UNLP"
 category: "Open Source"
-publishedAt: "2025-12-12"
-dateLabel: "12 de diciembre"
+draft: true
+draftedAt: "2026-12-19T12:42:58Z"
 readingTimeMinutes: 6
 tags:
   - UNLP

@@ -2,6 +2,10 @@ import { defineCollection, defineConfig } from "@content-collections/core"
 import { parseMarkdown } from "@tanstack/markdown/parser"
 import * as v from "valibot"
 
+import {
+  formatUtcDateLabel,
+  resolveBlogPostLifecycle,
+} from "./src/lib/blog-dates.ts"
 import { parseBlogFilename } from "./src/lib/blog-filename.ts"
 
 const blogQuickPromptSchema = v.object({
@@ -15,11 +19,12 @@ const blogPostSchema = v.object({
   subtitle: v.string(),
   kicker: v.optional(v.string()),
   category: v.optional(v.string(), "Ingeniería"),
+  draftedAt: v.optional(v.string()),
   publishedAt: v.optional(v.string()),
   dateLabel: v.optional(v.string()),
   readingTimeMinutes: v.optional(v.number()),
   tags: v.optional(v.array(v.string()), []),
-  draft: v.optional(v.boolean(), false),
+  draft: v.optional(v.boolean()),
   featured: v.optional(v.boolean(), false),
   repoUrl: v.optional(v.string()),
   repoLabel: v.optional(v.string()),
@@ -27,20 +32,6 @@ const blogPostSchema = v.object({
   quickPrompts: v.optional(v.array(blogQuickPromptSchema), []),
   content: v.string(),
 })
-
-function formatSpanishDate(isoDate: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim())
-  if (!match) return isoDate
-  const year = Number(match[1])
-  const month = Number(match[2])
-  const day = Number(match[3])
-  const date = new Date(Date.UTC(year, month - 1, day))
-  return new Intl.DateTimeFormat("es-AR", {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  }).format(date)
-}
 
 function stripMarkdownToPlainText(markdown: string): string {
   return markdown
@@ -89,24 +80,28 @@ const posts = defineCollection({
   transform: (document) => {
     const parsedFilename = parseBlogFilename(document._meta.path)
     const slug = parsedFilename.slug
-    const publishedAt = document.publishedAt ?? parsedFilename.publishedAt
-    if (!publishedAt) {
-      throw new Error(
-        `Blog post "${document._meta.filePath}" must include a YYYY-MM-DD-NN- filename prefix or a publishedAt frontmatter field.`,
-      )
-    }
+    const lifecycle = resolveBlogPostLifecycle({
+      draft: document.draft,
+      draftedAt: document.draftedAt,
+      publishedAt: document.publishedAt,
+      filePath: document._meta.filePath,
+    })
+    const effectiveDate = lifecycle.publishedAt ?? lifecycle.draftedAt ?? ""
     const sequence = parsedFilename.sequence
     const plainText = stripMarkdownToPlainText(document.content)
     const readingTimeMinutes =
       document.readingTimeMinutes ?? estimateReadingTimeMinutes(plainText)
-    const dateLabel = document.dateLabel ?? formatSpanishDate(publishedAt)
+    const dateLabel = document.dateLabel ?? formatUtcDateLabel(effectiveDate)
     const headings = extractHeadings(document.content)
     const astJson = JSON.stringify(parseMarkdown(document.content))
 
     return {
       ...document,
       slug,
-      publishedAt,
+      draft: lifecycle.draft,
+      draftedAt: lifecycle.draftedAt,
+      publishedAt: lifecycle.publishedAt,
+      displayAt: effectiveDate,
       sequence,
       dateLabel,
       readingTimeMinutes,

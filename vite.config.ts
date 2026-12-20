@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
 
 import { cloudflare } from "@cloudflare/vite-plugin"
@@ -9,9 +9,13 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 
+import { isPublishedBlogFrontmatter } from "./src/lib/blog-dates.ts"
 import { parseBlogFilename } from "./src/lib/blog-filename.ts"
 
-function discoverBlogPrerenderPages(): Array<{ path: string }> {
+function discoverBlogPrerenderPages(): Array<{
+  path: string
+  sitemap?: { exclude: boolean }
+}> {
   const blogDir = resolve(process.cwd(), "src/content/blog")
   try {
     return readdirSync(blogDir, { recursive: true })
@@ -19,9 +23,12 @@ function discoverBlogPrerenderPages(): Array<{ path: string }> {
         (entry): entry is string =>
           typeof entry === "string" && entry.endsWith(".md"),
       )
-      .map((entry) => ({
-        path: `/blog/${parseBlogFilename(entry).slug}`,
-      }))
+      .map((entry) => {
+        const markdown = readFileSync(resolve(blogDir, entry), "utf8")
+        const published = isPublishedBlogFrontmatter(markdown, entry)
+        const path = `/blog/${parseBlogFilename(entry).slug}`
+        return published ? { path } : { path, sitemap: { exclude: true } }
+      })
   } catch {
     return []
   }
@@ -46,6 +53,11 @@ const config = defineConfig({
           prerender: { enabled: false },
           sitemap: { exclude: true },
         },
+        {
+          path: "/cebaz",
+          prerender: { enabled: false },
+          sitemap: { exclude: true },
+        },
         { path: "/blog" },
         ...discoverBlogPrerenderPages(),
       ],
@@ -56,7 +68,10 @@ const config = defineConfig({
         crawlLinks: true,
         failOnError: true,
         filter: ({ path }) =>
-          path !== "/server-error" && path !== "/blog/" && !path.includes("?"),
+          path !== "/server-error" &&
+          path !== "/blog/" &&
+          !path.startsWith("/cebaz") &&
+          !path.includes("?"),
       },
       sitemap: {
         enabled: true,

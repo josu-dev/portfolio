@@ -5,6 +5,7 @@ import { useEffect, useMemo } from "react"
 import { BlogCompanionColumn } from "@/components/BlogCompanionColumn"
 import { BlogMarkdown } from "@/components/BlogMarkdown"
 import { BlogTagBadge } from "@/components/BlogTagBadge"
+import { RelativeTime } from "@/components/RelativeTime"
 import { getAdjacentBlogPosts, getBlogPostBySlug } from "@/lib/blog"
 import {
   MATE_BLOG_ARTICLE_FALLBACK_GREETING,
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const post = loaderData?.post
     if (!post) {
       return {
-        meta: [{ title: "Artículo no encontrado · Josu & El mate de Josu" }],
+        meta: [{ title: "Artículo no encontrado · Josu & El Mate de Josu" }],
       }
     }
     return {
@@ -53,10 +54,22 @@ export const Route = createFileRoute("/blog/$slug")({
           property: "og:description",
           content: post.subtitle,
         },
-        {
-          property: "article:published_time",
-          content: post.publishedAt,
-        },
+        ...(post.publishedAt
+          ? [
+              {
+                property: "article:published_time",
+                content: post.publishedAt,
+              },
+            ]
+          : []),
+        ...(post.draft
+          ? [
+              {
+                name: "robots",
+                content: "noindex",
+              },
+            ]
+          : []),
       ],
     }
   },
@@ -123,24 +136,36 @@ function BlogPostPage() {
         <article className="pointer-events-auto flex w-full flex-col lg:py-20">
           <header className="flex flex-col">
             <div
-              className="animate-studio-rise flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] font-medium text-text-tertiary"
+              className="animate-studio-rise flex items-start justify-between gap-3"
               style={{ animationDelay: "35ms" }}
             >
-              <Link
-                to="/blog"
-                className="group inline-flex items-center gap-1 tracking-[0.08em] uppercase transition-colors hover:text-text-primary"
-              >
-                <ArrowLeft className="size-3 transition-transform duration-150 group-hover:-translate-x-0.5" />
-                <span>BLOG</span>
-              </Link>
-              <span className="opacity-35" aria-hidden="true">
-                |
-              </span>
-              <span>{post.dateLabel}</span>
-              <span className="opacity-35" aria-hidden="true">
-                |
-              </span>
-              <span>{post.readingTimeMinutes} min de lectura</span>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] font-medium text-text-tertiary">
+                <Link
+                  to="/blog"
+                  className="group inline-flex items-center gap-1 tracking-[0.08em] uppercase transition-colors hover:text-text-primary"
+                >
+                  <ArrowLeft className="size-3 transition-transform duration-150 group-hover:-translate-x-0.5" />
+                  <span>BLOG</span>
+                </Link>
+                <span className="opacity-35" aria-hidden="true">
+                  |
+                </span>
+                <RelativeTime
+                  dateTime={post.displayAt}
+                  fallbackLabel={post.dateLabel}
+                  tooltipPrefix={post.draft ? "Borrador desde" : "Publicado el"}
+                />
+                <span className="opacity-35" aria-hidden="true">
+                  |
+                </span>
+                <span>{post.readingTimeMinutes} min de lectura</span>
+              </div>
+
+              {post.draft ? (
+                <span className="inline-flex shrink-0 items-center rounded-full border border-amber-400/24 bg-amber-500/[0.08] px-2 py-0.5 text-[10px] font-medium tracking-[0.06em] text-amber-300 uppercase">
+                  Borrador
+                </span>
+              ) : null}
             </div>
 
             <h1
@@ -185,17 +210,15 @@ function BlogPostPage() {
                 <Link
                   to="/blog/$slug"
                   params={{ slug: previousPost.slug }}
-                  className="group flex items-center gap-3 rounded-[12px] border border-white/8 bg-white/[0.02] px-4 py-3.5 transition-colors hover:border-white/18 hover:bg-white/[0.045] sm:col-start-1"
+                  className="group flex min-w-0 flex-col rounded-[12px] border border-white/8 bg-white/[0.02] px-4 py-3.5 transition-colors hover:border-white/18 hover:bg-white/[0.045] sm:col-start-1"
                 >
-                  <ArrowLeft className="size-4 shrink-0 text-text-tertiary transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-text-primary" />
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-medium tracking-[0.08em] text-text-tertiary uppercase">
-                      Anterior
-                    </p>
-                    <p className="mt-0.5 truncate text-[13.5px] font-semibold text-text-primary group-hover:text-white">
-                      {previousPost.title}
-                    </p>
-                  </div>
+                  <p className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.08em] text-text-tertiary uppercase transition-colors group-hover:text-text-primary">
+                    <ArrowLeft className="size-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5" />
+                    <span>Anterior</span>
+                  </p>
+                  <p className="mt-1 truncate text-[13.5px] font-semibold text-text-primary group-hover:text-white">
+                    {previousPost.title}
+                  </p>
                 </Link>
               ) : null}
 
@@ -203,17 +226,15 @@ function BlogPostPage() {
                 <Link
                   to="/blog/$slug"
                   params={{ slug: nextPost.slug }}
-                  className="group flex items-center justify-end gap-3 rounded-[12px] border border-white/8 bg-white/[0.02] px-4 py-3.5 text-right transition-colors hover:border-white/18 hover:bg-white/[0.045] sm:col-start-2"
+                  className="group flex min-w-0 flex-col rounded-[12px] border border-white/8 bg-white/[0.02] px-4 py-3.5 text-right transition-colors hover:border-white/18 hover:bg-white/[0.045] sm:col-start-2"
                 >
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-medium tracking-[0.08em] text-text-tertiary uppercase">
-                      Siguiente
-                    </p>
-                    <p className="mt-0.5 truncate text-[13.5px] font-semibold text-text-primary group-hover:text-white">
-                      {nextPost.title}
-                    </p>
-                  </div>
-                  <ArrowRight className="size-4 shrink-0 text-text-tertiary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-text-primary" />
+                  <p className="flex items-center justify-end gap-1.5 text-[11px] font-medium tracking-[0.08em] text-text-tertiary uppercase transition-colors group-hover:text-text-primary">
+                    <span>Siguiente</span>
+                    <ArrowRight className="size-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </p>
+                  <p className="mt-1 truncate text-[13.5px] font-semibold text-text-primary group-hover:text-white">
+                    {nextPost.title}
+                  </p>
                 </Link>
               ) : null}
             </nav>
@@ -224,9 +245,9 @@ function BlogPostPage() {
           sessionKey={post.slug}
           greeting={post.mateGreeting ?? MATE_BLOG_ARTICLE_FALLBACK_GREETING}
           quickChips={quickChips}
-          placeholder="Preguntale a El mate de Josu sobre el post..."
+          placeholder="Preguntale al Mate de Josu sobre el post..."
           submitLabel="Preguntar"
-          caption="El mate de Josu · Asistente de lectura activo"
+          caption="El Mate de Josu · Asistente de lectura activo"
         />
       </div>
     </main>

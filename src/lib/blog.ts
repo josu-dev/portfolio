@@ -13,15 +13,15 @@ export interface BlogPost extends Omit<Post, "astJson"> {
 }
 
 function comparePostsByDateAsc(
-  a: { publishedAt: string; sequence: number; slug: string },
-  b: { publishedAt: string; sequence: number; slug: string },
+  a: { displayAt: string; sequence: number; slug: string },
+  b: { displayAt: string; sequence: number; slug: string },
 ): number {
-  const timeA = Date.parse(a.publishedAt)
-  const timeB = Date.parse(b.publishedAt)
+  const timeA = Date.parse(a.displayAt)
+  const timeB = Date.parse(b.displayAt)
   if (!Number.isNaN(timeA) && !Number.isNaN(timeB) && timeA !== timeB) {
     return timeA - timeB
   }
-  const byString = a.publishedAt.localeCompare(b.publishedAt)
+  const byString = a.displayAt.localeCompare(b.displayAt)
   if (byString !== 0) return byString
   if (a.sequence !== b.sequence) {
     return a.sequence - b.sequence
@@ -30,7 +30,6 @@ function comparePostsByDateAsc(
 }
 
 export const BLOG_POSTS: ReadonlyArray<BlogPost> = allPosts
-  .filter((post) => !post.draft)
   .toSorted((a, b) => comparePostsByDateAsc(b, a))
   .map(({ astJson, ...rest }) => ({
     ...rest,
