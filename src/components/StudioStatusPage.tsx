@@ -284,7 +284,7 @@ function StudioStatusPage({
         studio ? "pointer-events-none" : "bg-background text-foreground",
       )}
     >
-      <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-12 px-6 pt-16 pb-10 sm:px-10 lg:grid-cols-[minmax(0,552px)_minmax(340px,1fr)] lg:gap-12 lg:px-14 lg:py-8 xl:gap-20">
+      <div className="mx-auto grid w-full max-w-340 grid-cols-1 items-center gap-12 px-6 pt-16 pb-10 sm:px-10 lg:grid-cols-[minmax(0,552px)_minmax(340px,1fr)] lg:gap-12 lg:px-14 lg:py-8 xl:gap-20">
         <section
           aria-label={kickerLabel}
           className="pointer-events-auto flex w-full flex-col"
@@ -315,7 +315,7 @@ function StudioStatusPage({
           </h2>
 
           <p
-            className="animate-studio-rise mt-3 max-w-[460px] text-[14px] leading-[1.65] text-text-secondary sm:text-[14.5px]"
+            className="animate-studio-rise mt-3 max-w-115 text-[14px] leading-[1.65] text-text-secondary sm:text-[14.5px]"
             style={{ animationDelay: "180ms" }}
           >
             {description}
@@ -323,7 +323,7 @@ function StudioStatusPage({
 
           {errorDetail ? (
             <p
-              className="animate-studio-rise mt-5 line-clamp-2 max-w-[460px] font-mono text-[12px] leading-relaxed text-rose-300/80"
+              className="animate-studio-rise mt-5 line-clamp-2 max-w-115 font-mono text-[12px] leading-relaxed text-rose-300/80"
               style={{ animationDelay: "225ms" }}
             >
               {errorDetail}
@@ -362,9 +362,9 @@ function StudioStatusPage({
             aria-label="El Mate de Josu asistente de navegación"
             className="pointer-events-none flex w-full flex-col items-center lg:pl-2"
           >
-            <div className="flex w-full max-w-[440px] flex-col items-center">
+            <div className="flex w-full max-w-110 flex-col items-center">
               <div
-                className="animate-studio-bubble pointer-events-auto relative z-10 w-full max-w-[308px] self-center sm:self-start lg:-ml-4 xl:-ml-8"
+                className="animate-studio-bubble pointer-events-auto relative z-10 w-full max-w-77 self-center sm:self-start lg:-ml-4 xl:-ml-8"
                 style={{ animationDelay: "330ms" }}
               >
                 <div
@@ -396,7 +396,7 @@ function StudioStatusPage({
                     />
                   ) : hasSessionChat ? (
                     assistantText ? (
-                      <p className="max-h-[180px] overflow-y-auto pr-1 whitespace-pre-wrap">
+                      <p className="max-h-45 overflow-y-auto pr-1 whitespace-pre-wrap">
                         {assistantText}
                         {isLoading ? (
                           <span className="ml-1 inline-block h-3 w-1.5 animate-pulse rounded-xs bg-text-primary/75 align-middle" />
@@ -418,7 +418,7 @@ function StudioStatusPage({
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "pointer-events-none absolute right-7 -bottom-[7px] size-3.5 rotate-45 border-r border-b border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500",
+                      "pointer-events-none absolute right-7 bottom-[-7px] size-3.5 rotate-45 border-r border-b border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500",
                       activeStatusStyle?.tailBorderClass,
                     )}
                   />
@@ -428,10 +428,10 @@ function StudioStatusPage({
               <div
                 ref={mateSlotRef}
                 aria-hidden="true"
-                className="pointer-events-none h-[240px] w-full sm:h-[268px] lg:h-[286px]"
+                className="pointer-events-none h-60 w-full sm:h-67 lg:h-71.5"
               />
 
-              <div className="pointer-events-auto mt-1 flex w-full max-w-[376px] flex-wrap items-center justify-center gap-2">
+              <div className="pointer-events-auto mt-1 flex w-full max-w-94 flex-wrap items-center justify-center gap-2">
                 {quickChips.map((chip, index) => (
                   <button
                     key={chip.id}
@@ -453,7 +453,7 @@ function StudioStatusPage({
                 pickerSide="top"
                 placeholder={inputPlaceholder}
                 submitLabel="Enviar al Mate de Josu"
-                className="animate-studio-rise pointer-events-auto mt-3.5 w-full max-w-[396px]"
+                className="animate-studio-rise pointer-events-auto mt-3.5 w-full max-w-99"
                 style={{ animationDelay: "530ms" }}
               />
 

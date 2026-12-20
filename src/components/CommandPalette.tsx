@@ -94,7 +94,7 @@ export function CommandPalette({
       onOpenChange={onOpenChange}
       title="Comandos del Estudio"
       description="Navegá por el portfolio, consultá al Mate de Josu o configurá la IA embebida."
-      className="surface-glass max-w-[540px] rounded-2xl! border-white/12 bg-[rgba(16,18,22,0.88)]! shadow-2xl"
+      className="surface-glass max-w-135 rounded-2xl! border-white/12 bg-[rgba(16,18,22,0.88)]! shadow-2xl"
     >
       <Command className="bg-transparent! p-1.5 text-foreground">
         <CommandInput

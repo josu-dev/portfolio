@@ -103,7 +103,7 @@ function MateThinkingPart({ part }: PartProps<{}, "thinking">) {
   if (!part.content.trim()) return null
 
   return (
-    <div className="mb-2 rounded-lg border border-white/8 bg-white/[0.025] px-2.5 py-1.5">
+    <div className="mb-2 rounded-lg border border-white/8 bg-white/2.5 px-2.5 py-1.5">
       <button
         type="button"
         onClick={() => setIsExpanded((prev) => !prev)}
@@ -231,7 +231,7 @@ function MateToolBadge({ part, result }: ToolProps<{}>) {
   const label = formatToolLabel(part.name, part.arguments, isDone)
 
   return (
-    <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-md border border-white/8 bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-text-secondary">
+    <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-md border border-white/8 bg-white/3 px-2 py-0.5 font-mono text-[11px] text-text-secondary">
       <ToolIcon name={part.name} />
       <span>{label}</span>
       {isDone ? (
@@ -270,8 +270,8 @@ function MateMessageRow({ message, Parts }: MessageProps<{}>) {
         <Message align="end">
           <MessageContent>
             <Bubble variant="secondary" align="end" className="max-w-[86%]">
-              <BubbleContent className="rounded-[11px] border-white/10 bg-white/[0.06] px-3 py-1.5 text-[13.5px] leading-[1.48] text-text-primary/95">
-                <p className="break-words whitespace-pre-wrap">{text}</p>
+              <BubbleContent className="rounded-[11px] border-white/10 bg-white/6 px-3 py-1.5 text-[13.5px] leading-[1.48] text-text-primary/95">
+                <p className="wrap-break-word whitespace-pre-wrap">{text}</p>
               </BubbleContent>
             </Bubble>
           </MessageContent>
@@ -331,7 +331,7 @@ function MateScrollableLayout({ Messages }: LayoutProps<{}, undefined>) {
 
   if (!hasConversation) {
     return (
-      <div className="min-h-[46px] text-[15px] leading-[1.55] font-normal tracking-[-0.005em] text-text-primary/95">
+      <div className="min-h-11.5 text-[15px] leading-[1.55] font-normal tracking-[-0.005em] text-text-primary/95">
         <p>{MATE_GREETING}</p>
       </div>
     )
@@ -339,10 +339,10 @@ function MateScrollableLayout({ Messages }: LayoutProps<{}, undefined>) {
 
   return (
     <MessageScrollerProvider autoScroll defaultScrollPosition="end">
-      <MessageScroller className="h-auto max-h-[260px] sm:max-h-[320px]">
+      <MessageScroller className="h-auto max-h-65 sm:max-h-80">
         <MessageScrollerViewport
           aria-label="Conversación con el Mate de Josu"
-          className="mate-chat-scroll max-h-[260px] pr-1.5 sm:max-h-[320px]"
+          className="mate-chat-scroll max-h-65 pr-1.5 sm:max-h-80"
         >
           <MessageScrollerContent className="gap-3.5 pt-6 pb-1">
             <Messages />

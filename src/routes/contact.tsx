@@ -314,7 +314,7 @@ function ContactPage() {
 
   return (
     <main className="pointer-events-none relative flex min-h-dvh w-full items-center">
-      <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-12 px-6 pt-16 pb-10 sm:px-10 lg:grid-cols-[minmax(0,552px)_minmax(340px,1fr)] lg:gap-12 lg:px-14 lg:py-8 xl:gap-20">
+      <div className="mx-auto grid w-full max-w-340 grid-cols-1 items-center gap-12 px-6 pt-16 pb-10 sm:px-10 lg:grid-cols-[minmax(0,552px)_minmax(340px,1fr)] lg:gap-12 lg:px-14 lg:py-8 xl:gap-20">
         <section
           aria-label="Formulario de contacto"
           className="pointer-events-auto flex w-full flex-col"
@@ -327,7 +327,7 @@ function ContactPage() {
           </h1>
 
           <p
-            className="animate-studio-rise mt-3 max-w-[490px] text-[15px] leading-[1.6] text-text-secondary"
+            className="animate-studio-rise mt-3 max-w-122.5 text-[15px] leading-[1.6] text-text-secondary"
             style={{ animationDelay: "105ms" }}
           >
             Si querés colaborar en RobotScript, consultar sobre código, open
@@ -478,7 +478,7 @@ function ContactPage() {
                       side="bottom"
                       align="start"
                       sideOffset={8}
-                      className="w-[216px] rounded-2xl border border-white/12 bg-[rgba(18,20,24,0.96)] p-1.5 text-text-primary shadow-[0_24px_56px_-16px_rgba(0,0,0,0.92)] ring-0 backdrop-blur-xl"
+                      className="w-54 rounded-2xl border border-white/12 bg-[rgba(18,20,24,0.96)] p-1.5 text-text-primary shadow-[0_24px_56px_-16px_rgba(0,0,0,0.92)] ring-0 backdrop-blur-xl"
                     >
                       <DropdownMenuLabel className="sr-only">
                         Abrir PDF
@@ -573,9 +573,9 @@ function ContactPage() {
           aria-label="El Mate de Josu asistente de contacto"
           className="pointer-events-none flex w-full flex-col items-center lg:pl-2"
         >
-          <div className="flex w-full max-w-[440px] flex-col items-center">
+          <div className="flex w-full max-w-110 flex-col items-center">
             <div
-              className="animate-studio-bubble pointer-events-auto relative z-10 w-full max-w-[308px] self-center sm:self-start lg:-ml-4 xl:-ml-8"
+              className="animate-studio-bubble pointer-events-auto relative z-10 w-full max-w-77 self-center sm:self-start lg:-ml-4 xl:-ml-8"
               style={{ animationDelay: "330ms" }}
             >
               <div
@@ -607,7 +607,7 @@ function ContactPage() {
                   />
                 ) : hasContactChat ? (
                   assistantText ? (
-                    <p className="max-h-[180px] overflow-y-auto pr-1 whitespace-pre-wrap">
+                    <p className="max-h-45 overflow-y-auto pr-1 whitespace-pre-wrap">
                       {assistantText}
                       {isLoading ? (
                         <span className="ml-1 inline-block h-3 w-1.5 animate-pulse rounded-xs bg-text-primary/75 align-middle" />
@@ -629,7 +629,7 @@ function ContactPage() {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "pointer-events-none absolute right-7 -bottom-[7px] size-3.5 rotate-45 border-r border-b border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500",
+                    "pointer-events-none absolute right-7 bottom-[-7px] size-3.5 rotate-45 border-r border-b border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500",
                     activeStatusStyle?.tailBorderClass,
                   )}
                 />
@@ -639,10 +639,10 @@ function ContactPage() {
             <div
               ref={mateSlotRef}
               aria-hidden="true"
-              className="pointer-events-none h-[240px] w-full sm:h-[268px] lg:h-[286px]"
+              className="pointer-events-none h-60 w-full sm:h-67 lg:h-71.5"
             />
 
-            <div className="pointer-events-auto mt-1 flex w-full max-w-[366px] flex-wrap items-center justify-center gap-2">
+            <div className="pointer-events-auto mt-1 flex w-full max-w-91.5 flex-wrap items-center justify-center gap-2">
               {CONTACT_QUICK_CHIPS.map((chip, index) => (
                 <button
                   key={chip.id}
@@ -674,7 +674,7 @@ function ContactPage() {
               pickerSide="top"
               placeholder="Preguntale al Mate de Josu o escribí tu mensaje..."
               submitLabel="Enviar al Mate de Josu"
-              className="animate-studio-rise pointer-events-auto mt-3.5 w-full max-w-[396px]"
+              className="animate-studio-rise pointer-events-auto mt-3.5 w-full max-w-99"
               style={{ animationDelay: "530ms" }}
             />
 

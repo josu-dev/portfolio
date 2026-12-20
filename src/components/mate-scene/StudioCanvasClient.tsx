@@ -36,7 +36,7 @@ export default function StudioCanvasClient({
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.02,
       }}
-      className="h-full w-full"
+      className="size-full"
     >
       <Suspense fallback={null}>
         <StudioStage

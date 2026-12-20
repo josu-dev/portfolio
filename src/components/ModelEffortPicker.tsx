@@ -396,7 +396,7 @@ export function ModelEffortPicker({
             "group/model-trigger relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-[11.5px] font-medium tracking-[-0.01em] transition-colors outline-none",
             hasSelectedError
               ? "border-rose-400/30 bg-rose-500/10 text-rose-200 hover:bg-rose-500/15"
-              : "border-white/10 bg-white/[0.055] text-text-primary/90 hover:border-white/22 hover:bg-white/[0.1]",
+              : "border-white/10 bg-white/5.5 text-text-primary/90 hover:border-white/22 hover:bg-white/10",
           )}
           title="Configurar modelo local y nivel de razonamiento"
         >
@@ -419,10 +419,10 @@ export function ModelEffortPicker({
           {isDownloadingSelected ? (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-white/10"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-white/10"
             >
               <span
-                className="block h-full w-full transition-[clip-path] duration-300"
+                className="block size-full transition-[clip-path] duration-300"
                 style={{
                   backgroundImage:
                     aiState.webLlm.status === "downloading" &&
@@ -444,7 +444,7 @@ export function ModelEffortPicker({
         side={side}
         align="end"
         sideOffset={8}
-        className="max-h-none w-[280px] overflow-hidden rounded-2xl border border-white/12 bg-[rgba(18,20,24,0.96)] p-1.5 text-text-primary shadow-[0_24px_56px_-16px_rgba(0,0,0,0.92)] ring-0 backdrop-blur-xl"
+        className="max-h-none w-70 overflow-hidden rounded-2xl border border-white/12 bg-[rgba(18,20,24,0.96)] p-1.5 text-text-primary shadow-[0_24px_56px_-16px_rgba(0,0,0,0.92)] ring-0 backdrop-blur-xl"
       >
         <DropdownMenuItem
           onSelect={() => onSelectEngineMode("auto")}
@@ -517,7 +517,7 @@ export function ModelEffortPicker({
             {aiState.promptApi.status === "downloading" ? (
               <span className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/10">
                 <span
-                  className="block h-full w-full rounded-full transition-[clip-path] duration-300"
+                  className="block size-full rounded-full transition-[clip-path] duration-300"
                   style={{
                     backgroundImage: PROGRESS_GRADIENTS.singleStep,
                     clipPath: `inset(0 ${100 - Math.max(5, Math.min(100, Math.round(aiState.promptApi.progress * 100)))}% 0 0 round 9999px)`,
@@ -569,7 +569,7 @@ export function ModelEffortPicker({
                 {modelState.status === "downloading" ? (
                   <span className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/10">
                     <span
-                      className="block h-full w-full rounded-full transition-[clip-path] duration-300"
+                      className="block size-full rounded-full transition-[clip-path] duration-300"
                       style={{
                         backgroundImage:
                           modelState.phase === "loading" ||
@@ -595,7 +595,7 @@ export function ModelEffortPicker({
           <DropdownMenuSubTrigger
             disabled={!supportsReasoning}
             className={cn(
-              "cursor-pointer rounded-xl bg-white/[0.04] px-2.5 py-2 text-[13px] font-medium text-text-primary focus:bg-white/[0.09] data-[state=open]:bg-white/[0.09]",
+              "cursor-pointer rounded-xl bg-white/4 px-2.5 py-2 text-[13px] font-medium text-text-primary focus:bg-white/9 data-[state=open]:bg-white/9",
               !supportsReasoning && "pointer-events-none opacity-45",
             )}
           >
@@ -615,7 +615,7 @@ export function ModelEffortPicker({
           <DropdownMenuSubContent
             sideOffset={8}
             alignOffset={-6}
-            className="w-[252px] rounded-2xl border border-white/12 bg-[rgba(18,20,24,0.96)] p-1.5 text-text-primary shadow-[0_24px_56px_-16px_rgba(0,0,0,0.92)] ring-0 backdrop-blur-xl"
+            className="w-63 rounded-2xl border border-white/12 bg-[rgba(18,20,24,0.96)] p-1.5 text-text-primary shadow-[0_24px_56px_-16px_rgba(0,0,0,0.92)] ring-0 backdrop-blur-xl"
           >
             {EFFORT_OPTIONS.map((option) => {
               const isSelected = reasoningEffort === option.value

@@ -171,7 +171,7 @@ export function MatePromptInput({
                 }}
                 placeholder={placeholder}
                 className={cn(
-                  "mate-chat-scroll relative z-[1] block max-h-36 min-w-0 flex-1 resize-none overflow-hidden bg-transparent py-1 leading-5 text-text-primary focus:outline-none",
+                  "mate-chat-scroll relative z-1 block max-h-36 min-w-0 flex-1 resize-none overflow-hidden bg-transparent py-1 leading-5 text-text-primary focus:outline-none",
                   isSpecular
                     ? "text-[13.5px] placeholder:text-[rgba(156,163,175,0.56)]"
                     : variant === "companion"
@@ -180,7 +180,7 @@ export function MatePromptInput({
                 )}
               />
 
-              <div className="pointer-events-none relative z-[1] flex shrink-0 items-center gap-2 [&>button]:pointer-events-auto">
+              <div className="pointer-events-none relative z-1 flex shrink-0 items-center gap-2 [&>button]:pointer-events-auto">
                 <ModelEffortPicker
                   engineMode={engineMode}
                   onSelectEngineMode={selectEngineMode}
@@ -213,7 +213,7 @@ export function MatePromptInput({
                       "inline-flex size-7 shrink-0 items-center justify-center rounded-full border transition-all duration-150",
                       hasPromptText
                         ? "cursor-pointer border-white/80 bg-text-primary text-void shadow-[0_1px_6px_rgba(255,255,255,0.18)] hover:bg-white active:scale-95"
-                        : "cursor-default border-white/10 bg-white/[0.06] text-text-tertiary/80",
+                        : "cursor-default border-white/10 bg-white/6 text-text-tertiary/80",
                     )}
                     title={submitLabel}
                   >

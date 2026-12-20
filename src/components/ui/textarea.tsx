@@ -13,7 +13,7 @@ const textareaVariants = cva(
         default:
           "flex field-sizing-content min-h-16 border border-input bg-transparent px-2.5 py-2 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:bg-input/50 dark:bg-input/30 dark:disabled:bg-input/80",
         specular:
-          "contact-field-input min-h-[120px] resize-y rounded-[8px] px-3.5 py-2.5 text-[13.5px] leading-[1.55] focus:outline-none",
+          "contact-field-input min-h-30 resize-y rounded-[8px] px-3.5 py-2.5 text-[13.5px] leading-[1.55] focus:outline-none",
       },
     },
     defaultVariants: {

@@ -132,7 +132,7 @@ function BlogPostPage() {
 
   return (
     <main className="pointer-events-none relative flex min-h-dvh w-full items-start">
-      <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 items-start gap-12 px-6 pt-20 pb-14 sm:px-10 lg:grid-cols-[minmax(0,680px)_minmax(340px,1fr)] lg:gap-12 lg:px-14 lg:pt-0 lg:pb-0 xl:gap-20">
+      <div className="mx-auto grid w-full max-w-340 grid-cols-1 items-start gap-12 px-6 pt-20 pb-14 sm:px-10 lg:grid-cols-[minmax(0,680px)_minmax(340px,1fr)] lg:gap-12 lg:px-14 lg:py-0 xl:gap-20">
         <article className="pointer-events-auto flex w-full flex-col lg:py-20">
           <header className="flex flex-col">
             <div
@@ -162,7 +162,7 @@ function BlogPostPage() {
               </div>
 
               {post.draft ? (
-                <span className="inline-flex shrink-0 items-center rounded-full border border-amber-400/24 bg-amber-500/[0.08] px-2 py-0.5 text-[10px] font-medium tracking-[0.06em] text-amber-300 uppercase">
+                <span className="inline-flex shrink-0 items-center rounded-full border border-amber-400/24 bg-amber-500/8 px-2 py-0.5 text-[10px] font-medium tracking-[0.06em] text-amber-300 uppercase">
                   Borrador
                 </span>
               ) : null}
@@ -210,7 +210,7 @@ function BlogPostPage() {
                 <Link
                   to="/blog/$slug"
                   params={{ slug: previousPost.slug }}
-                  className="group flex min-w-0 flex-col rounded-[12px] border border-white/8 bg-white/[0.02] px-4 py-3.5 transition-colors hover:border-white/18 hover:bg-white/[0.045] sm:col-start-1"
+                  className="group flex min-w-0 flex-col rounded-[12px] border border-white/8 bg-white/2 px-4 py-3.5 transition-colors hover:border-white/18 hover:bg-white/4.5 sm:col-start-1"
                 >
                   <p className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.08em] text-text-tertiary uppercase transition-colors group-hover:text-text-primary">
                     <ArrowLeft className="size-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5" />
@@ -226,7 +226,7 @@ function BlogPostPage() {
                 <Link
                   to="/blog/$slug"
                   params={{ slug: nextPost.slug }}
-                  className="group flex min-w-0 flex-col rounded-[12px] border border-white/8 bg-white/[0.02] px-4 py-3.5 text-right transition-colors hover:border-white/18 hover:bg-white/[0.045] sm:col-start-2"
+                  className="group flex min-w-0 flex-col rounded-[12px] border border-white/8 bg-white/2 px-4 py-3.5 text-right transition-colors hover:border-white/18 hover:bg-white/4.5 sm:col-start-2"
                 >
                   <p className="flex items-center justify-end gap-1.5 text-[11px] font-medium tracking-[0.08em] text-text-tertiary uppercase transition-colors group-hover:text-text-primary">
                     <span>Siguiente</span>

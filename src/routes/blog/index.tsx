@@ -123,7 +123,7 @@ function BlogIndexPage() {
 
   return (
     <main className="pointer-events-none relative flex min-h-dvh w-full items-start">
-      <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 items-start gap-12 px-6 pt-20 pb-14 sm:px-10 lg:grid-cols-[minmax(0,660px)_minmax(340px,1fr)] lg:gap-12 lg:px-14 lg:pt-0 lg:pb-0 xl:gap-20">
+      <div className="mx-auto grid w-full max-w-340 grid-cols-1 items-start gap-12 px-6 pt-20 pb-14 sm:px-10 lg:grid-cols-[minmax(0,660px)_minmax(340px,1fr)] lg:gap-12 lg:px-14 lg:py-0 xl:gap-20">
         <section
           aria-label="Artículos del blog"
           className="pointer-events-auto flex w-full flex-col lg:py-20"
@@ -143,7 +143,7 @@ function BlogIndexPage() {
           </h1>
 
           <p
-            className="animate-studio-rise mt-3.5 max-w-[540px] text-[15px] leading-[1.64] text-text-secondary"
+            className="animate-studio-rise mt-3.5 max-w-135 text-[15px] leading-[1.64] text-text-secondary"
             style={{ animationDelay: "130ms" }}
           >
             Ensayos técnicos, decisiones de arquitectura y aprendizajes
@@ -169,7 +169,7 @@ function BlogIndexPage() {
                 )}
               >
                 {bannerTag ? (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-white/10 bg-white/[0.025] px-4 py-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-white/10 bg-white/2.5 px-4 py-2.5">
                     <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-text-secondary">
                       <span>Filtrando por</span>
                       <BlogTagBadge
@@ -257,7 +257,7 @@ function BlogIndexPage() {
                           </div>
 
                           {post.draft ? (
-                            <span className="inline-flex shrink-0 items-center rounded-full border border-amber-400/24 bg-amber-500/[0.08] px-2 py-0.5 text-[10px] font-medium tracking-[0.06em] text-amber-300 uppercase">
+                            <span className="inline-flex shrink-0 items-center rounded-full border border-amber-400/24 bg-amber-500/8 px-2 py-0.5 text-[10px] font-medium tracking-[0.06em] text-amber-300 uppercase">
                               Borrador
                             </span>
                           ) : null}

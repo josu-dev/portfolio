@@ -101,7 +101,7 @@ function ReadmeTable({
   ...props
 }: ComponentPropsWithoutRef<"table">) {
   return (
-    <div className="readme-table-wrap my-4 overflow-x-auto rounded-[10px] border border-white/10">
+    <div className="my-4 overflow-x-auto rounded-[10px] border border-white/10">
       <table {...props}>{children}</table>
     </div>
   )

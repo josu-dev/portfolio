@@ -543,7 +543,7 @@ export function MateSelectionPopup({
                 onChange={(event) => setCustomQuestion(event.target.value)}
                 placeholder="Preguntale al Mate de Josu sobre esto..."
                 aria-label="Pregunta para el Mate de Josu sobre el texto seleccionado"
-                className="h-full w-full bg-transparent text-[12.5px] text-text-primary placeholder:text-text-tertiary/90 focus:outline-none"
+                className="size-full bg-transparent text-[12.5px] text-text-primary placeholder:text-text-tertiary/90 focus:outline-none"
               />
 
               <button
@@ -559,7 +559,7 @@ export function MateSelectionPopup({
                   "inline-flex size-6 shrink-0 items-center justify-center rounded-full border transition-all duration-150",
                   hasQuestionText && !isLoading
                     ? "cursor-pointer border-white/80 bg-text-primary text-void shadow-[0_1px_6px_rgba(255,255,255,0.18)] hover:bg-white active:scale-95"
-                    : "cursor-default border-white/10 bg-white/[0.06] text-text-tertiary/80",
+                    : "cursor-default border-white/10 bg-white/6 text-text-tertiary/80",
                 )}
               >
                 {isLoading ? (

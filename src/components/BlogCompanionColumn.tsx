@@ -146,9 +146,9 @@ export function BlogCompanionColumn({
       aria-label="El Mate de Josu asistente de lectura"
       className="pointer-events-none flex w-full flex-col items-center lg:sticky lg:top-0 lg:h-dvh lg:justify-center lg:pl-2"
     >
-      <div className="flex w-full max-w-[440px] flex-col items-center">
+      <div className="flex w-full max-w-110 flex-col items-center">
         <div
-          className="animate-studio-bubble pointer-events-auto relative z-10 w-full max-w-[308px] self-center sm:self-start lg:-ml-4 xl:-ml-8"
+          className="animate-studio-bubble pointer-events-auto relative z-10 w-full max-w-77 self-center sm:self-start lg:-ml-4 xl:-ml-8"
           style={{ animationDelay: "260ms" }}
         >
           <div
@@ -180,7 +180,7 @@ export function BlogCompanionColumn({
               />
             ) : hasSessionChat ? (
               assistantText ? (
-                <p className="mate-chat-scroll max-h-[180px] overflow-y-auto pr-1 whitespace-pre-wrap">
+                <p className="mate-chat-scroll max-h-45 overflow-y-auto pr-1 whitespace-pre-wrap">
                   {assistantText}
                   {isLoading ? (
                     <span className="ml-1 inline-block h-3 w-1.5 animate-pulse rounded-xs bg-text-primary/75 align-middle" />
@@ -202,7 +202,7 @@ export function BlogCompanionColumn({
             <span
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute right-7 -bottom-[7px] size-3.5 rotate-45 border-r border-b border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500",
+                "pointer-events-none absolute right-7 bottom-[-7px] size-3.5 rotate-45 border-r border-b border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500",
                 activeStatusStyle?.tailBorderClass,
               )}
             />
@@ -212,10 +212,10 @@ export function BlogCompanionColumn({
         <div
           ref={mateSlotRef}
           aria-hidden="true"
-          className="pointer-events-none h-[236px] w-full sm:h-[264px] lg:h-[282px]"
+          className="pointer-events-none h-59 w-full sm:h-66 lg:h-70.5"
         />
 
-        <div className="pointer-events-auto mt-1 grid w-full max-w-[396px] grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="pointer-events-auto mt-1 grid w-full max-w-99 grid-cols-1 gap-2 sm:grid-cols-2">
           {quickChips.slice(0, 4).map((chip, index) =>
             chip.href ? (
               <a
@@ -272,7 +272,7 @@ export function BlogCompanionColumn({
             pulseMateMood("speaking", 2000)
             sendPrompt(prompt)
           }}
-          className="animate-studio-rise pointer-events-auto mt-3.5 w-full max-w-[396px]"
+          className="animate-studio-rise pointer-events-auto mt-3.5 w-full max-w-99"
           style={{ animationDelay: "460ms" }}
         />
 

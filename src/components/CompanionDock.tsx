@@ -168,13 +168,13 @@ export function CompanionDock({
       <section
         ref={mateSectionRef}
         aria-label="El Mate de Josu"
-        className="pointer-events-auto flex w-full max-w-[630px] flex-col gap-2.5"
+        className="pointer-events-auto flex w-full max-w-157.5 flex-col gap-2.5"
       >
         <div className="relative">
           {showTopProgressBar ? (
             <output
               aria-live="polite"
-              className="pointer-events-auto absolute inset-x-0 bottom-full z-20 mx-auto flex w-[calc(100%-3rem)] max-w-[520px] animate-in flex-col gap-1.5 rounded-t-[10px] rounded-b-none border border-b-0 border-white/10 bg-[var(--surface-glass)] px-3.5 py-2 backdrop-blur-[16px] duration-200 fade-in"
+              className="pointer-events-auto absolute inset-x-0 bottom-full z-20 mx-auto flex w-[calc(100%-3rem)] max-w-130 animate-in flex-col gap-1.5 rounded-t-[10px] rounded-b-none border border-b-0 border-white/10 bg-(--surface-glass) px-3.5 py-2 backdrop-blur-[16px] duration-200 fade-in"
             >
               <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
                 {topProgressState ? (
@@ -200,9 +200,9 @@ export function CompanionDock({
               </div>
 
               {topProgressState ? (
-                <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/8">
+                <div className="h-0.5 w-full overflow-hidden rounded-full bg-white/8">
                   <div
-                    className="h-full w-full rounded-full transition-[clip-path] duration-300"
+                    className="size-full rounded-full transition-[clip-path] duration-300"
                     style={{
                       backgroundImage: topProgressState.gradient,
                       clipPath: `inset(0 ${100 - Math.max(4, Math.min(100, Math.round(topProgressState.progress * 100)))}% 0 0 round 9999px)`,
@@ -234,7 +234,7 @@ export function CompanionDock({
             ) : null}
 
             {statusMessage && !hasConversation ? (
-              <div key={statusMessage.id} className="min-h-[46px]">
+              <div key={statusMessage.id} className="min-h-11.5">
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <span className="font-mono text-[10.5px] text-text-tertiary">
                     El Mate de Josu

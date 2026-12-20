@@ -245,7 +245,7 @@ function ProjectsPage() {
     <main className="pointer-events-none relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden px-3 pt-12 pb-5 sm:px-6 sm:pt-14 sm:pb-6">
       <section
         aria-label="Galería interactiva de proyectos"
-        className="pointer-events-auto relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center"
+        className="pointer-events-auto relative mx-auto flex w-full max-w-360 flex-1 flex-col items-center justify-center"
       >
         <ProjectsCarousel
           projects={PUBLIC_PROJECTS}
@@ -257,15 +257,15 @@ function ProjectsPage() {
       <section
         ref={mateViewRef}
         aria-label="El Mate de Josu guía de proyectos"
-        className="pointer-events-none relative mx-auto mt-1 flex w-full max-w-[1060px] flex-col items-center md:h-[224px] md:flex-row md:items-center md:justify-center"
+        className="pointer-events-none relative mx-auto mt-1 flex w-full max-w-265 flex-col items-center md:h-56 md:flex-row md:justify-center"
       >
         <div
           ref={mateSlotRef}
           aria-hidden="true"
-          className="pointer-events-none h-[185px] w-[200px] shrink-0 sm:h-[210px] sm:w-[225px] md:h-[224px] md:w-[240px]"
+          className="pointer-events-none h-[185px] w-50 shrink-0 sm:h-52.5 sm:w-[225px] md:h-56 md:w-60"
         />
 
-        <div className="pointer-events-auto flex w-full max-w-[360px] flex-col items-center gap-2.5 md:absolute md:top-1/2 md:left-[calc(50%+112px)] md:w-[330px] md:-translate-y-1/2 md:items-start lg:left-[calc(50%+126px)] lg:w-[356px]">
+        <div className="pointer-events-auto flex w-full max-w-90 flex-col items-center gap-2.5 md:absolute md:top-1/2 md:left-[calc(50%+112px)] md:w-82.5 md:-translate-y-1/2 md:items-start lg:left-[calc(50%+126px)] lg:w-89">
           <div
             className={cn(
               "animate-studio-bubble mate-speech-bubble relative w-full rounded-[13px] px-4 py-3 text-[12.5px] leading-[1.52] text-text-primary/92 sm:text-[13px]",
@@ -296,7 +296,7 @@ function ProjectsPage() {
               />
             ) : hasProjectsChat ? (
               assistantText ? (
-                <p className="max-h-[96px] overflow-y-auto whitespace-pre-wrap">
+                <p className="max-h-24 overflow-y-auto whitespace-pre-wrap">
                   {assistantText}
                   {isLoading ? (
                     <span className="ml-1 inline-block h-3 w-1.5 animate-pulse rounded-xs bg-text-primary/75 align-middle" />
@@ -318,7 +318,7 @@ function ProjectsPage() {
             <span
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute top-1/2 -left-[7px] hidden size-3.5 -translate-y-1/2 rotate-45 border-b border-l border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500 md:block",
+                "pointer-events-none absolute top-1/2 left-[-7px] hidden size-3.5 -translate-y-1/2 rotate-45 border-b border-l border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500 md:block",
                 activeStatusStyle?.tailBorderClass,
               )}
             />

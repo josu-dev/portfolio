@@ -216,19 +216,19 @@ function ExpandPreviewOverlay({
       {!isExpanded ? (
         <span aria-hidden="true" className="pointer-events-none">
           <ArrowUpLeft
-            className="absolute top-3 left-3 size-4 translate-x-2 translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
+            className="absolute top-3 left-3 size-4 translate-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-0 group-hover/preview:opacity-100"
             strokeWidth={2}
           />
           <ArrowUpRight
-            className="absolute top-3 right-3 size-4 -translate-x-2 translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
+            className="absolute top-3 right-3 size-4 -translate-x-2 translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-0 group-hover/preview:opacity-100"
             strokeWidth={2}
           />
           <ArrowDownLeft
-            className="absolute bottom-3 left-3 size-4 translate-x-2 -translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
+            className="absolute bottom-3 left-3 size-4 translate-x-2 -translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-0 group-hover/preview:opacity-100"
             strokeWidth={2}
           />
           <ArrowDownRight
-            className="absolute right-3 bottom-3 size-4 -translate-x-2 -translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-x-0 group-hover/preview:translate-y-0 group-hover/preview:opacity-100"
+            className="absolute right-3 bottom-3 size-4 -translate-x-2 -translate-y-2 text-text-primary opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/preview:translate-0 group-hover/preview:opacity-100"
             strokeWidth={2}
           />
         </span>
@@ -371,7 +371,7 @@ function WebsiteThumbnailPreview({
     <div
       ref={frameBoxRef}
       className={cn(
-        "group/preview relative h-[188px] w-full overflow-hidden rounded-[12px] bg-[#080a0e] shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_10px_28px_-12px_rgba(0,0,0,0.85)] transition-all duration-200 sm:h-[212px]",
+        "group/preview relative h-47 w-full overflow-hidden rounded-[12px] bg-[#080a0e] shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_10px_28px_-12px_rgba(0,0,0,0.85)] transition-all duration-200 sm:h-53",
         isActive &&
           "hover:shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_14px_34px_-12px_rgba(0,0,0,0.92)]",
       )}
@@ -400,7 +400,7 @@ function WebsiteThumbnailPreview({
         )}
       </div>
 
-      <div ref={iframeHostRef} className="relative h-full w-full" />
+      <div ref={iframeHostRef} className="relative size-full" />
 
       {isActive ? (
         <ExpandPreviewOverlay
@@ -482,7 +482,7 @@ function ReadmeThumbnailPreview({
     <div
       ref={frameBoxRef}
       className={cn(
-        "group/preview relative h-[188px] w-full overflow-hidden rounded-[12px] bg-[#080a0e] shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_10px_28px_-12px_rgba(0,0,0,0.85)] transition-all duration-200 sm:h-[212px]",
+        "group/preview relative h-47 w-full overflow-hidden rounded-[12px] bg-[#080a0e] shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_10px_28px_-12px_rgba(0,0,0,0.85)] transition-all duration-200 sm:h-53",
         isActive &&
           "hover:shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_14px_34px_-12px_rgba(0,0,0,0.92)]",
       )}
@@ -520,12 +520,12 @@ function ReadmeThumbnailPreview({
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#080a0e] via-[#080a0e]/78 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-[#080a0e] via-[#080a0e]/78 to-transparent"
           />
         </>
       ) : readmeQuery.isError ? (
         <div
-          className="relative flex h-full w-full flex-col items-center justify-center px-5 text-center"
+          className="relative flex size-full flex-col items-center justify-center px-5 text-center"
           style={{
             backgroundImage:
               "radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px)",
@@ -533,7 +533,7 @@ function ReadmeThumbnailPreview({
           }}
         >
           <div className="relative z-10 flex flex-col items-center gap-2">
-            <div className="flex size-10 items-center justify-center rounded-[11px] border border-white/10 bg-white/[0.04]">
+            <div className="flex size-10 items-center justify-center rounded-[11px] border border-white/10 bg-white/4">
               <RepoKindIcon
                 kind={project.previewKind}
                 className="size-4.5 text-text-secondary/85"
@@ -542,7 +542,7 @@ function ReadmeThumbnailPreview({
             <span className="text-[12px] font-medium text-text-primary/85">
               README no disponible
             </span>
-            <span className="max-w-[320px] truncate font-mono text-[10px] text-text-tertiary">
+            <span className="max-w-xs truncate font-mono text-[10px] text-text-tertiary">
               github.com/josu-dev/{project.name}
             </span>
           </div>
@@ -816,7 +816,7 @@ function ExpandedPreviewModal({
                 onClick={handleReload}
                 title="Recargar"
                 aria-label={reloadLabel}
-                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/[0.08] hover:text-text-primary"
+                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/8 hover:text-text-primary"
               >
                 <RotateCw
                   className={cn("size-3.5", isReloading && "animate-spin")}
@@ -827,7 +827,7 @@ function ExpandedPreviewModal({
                 target="_blank"
                 rel="noreferrer"
                 title={externalTitle}
-                className="inline-flex size-7 items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/[0.08] hover:text-text-primary"
+                className="inline-flex size-7 items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/8 hover:text-text-primary"
               >
                 <ExternalLink className="size-3.5" />
               </a>
@@ -855,7 +855,7 @@ function ExpandedPreviewModal({
                 onClick={handleReload}
                 title="Recargar"
                 aria-label={reloadLabel}
-                className="mr-0.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-[5px] text-text-secondary transition-colors hover:bg-white/[0.08] hover:text-text-primary"
+                className="mr-0.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-[5px] text-text-secondary transition-colors hover:bg-white/8 hover:text-text-primary"
               >
                 <RotateCw
                   className={cn("size-3.5", isReloading && "animate-spin")}
@@ -866,7 +866,7 @@ function ExpandedPreviewModal({
                 target="_blank"
                 rel="noreferrer"
                 title={externalTitle}
-                className="mr-1.5 inline-flex size-7 items-center justify-center rounded-[5px] text-text-secondary transition-colors hover:bg-white/[0.08] hover:text-text-primary"
+                className="mr-1.5 inline-flex size-7 items-center justify-center rounded-[5px] text-text-secondary transition-colors hover:bg-white/8 hover:text-text-primary"
               >
                 <ExternalLink className="size-3.5" />
               </a>
@@ -876,7 +876,7 @@ function ExpandedPreviewModal({
                 onClick={triggerClose}
                 aria-label="Minimizar ventana"
                 title="Minimizar"
-                className="inline-flex h-full w-11 cursor-pointer items-center justify-center text-text-secondary transition-colors hover:bg-white/[0.08] hover:text-text-primary"
+                className="inline-flex h-full w-11 cursor-pointer items-center justify-center text-text-secondary transition-colors hover:bg-white/8 hover:text-text-primary"
               >
                 <span className="h-px w-2.5 bg-current" />
               </button>
@@ -885,7 +885,7 @@ function ExpandedPreviewModal({
                 onClick={toggleMaximize}
                 aria-label={isMaximized ? "Restaurar" : "Maximizar"}
                 title={isMaximized ? "Restaurar" : "Maximizar"}
-                className="inline-flex h-full w-11 cursor-pointer items-center justify-center text-text-secondary transition-colors hover:bg-white/[0.08] hover:text-text-primary"
+                className="inline-flex h-full w-11 cursor-pointer items-center justify-center text-text-secondary transition-colors hover:bg-white/8 hover:text-text-primary"
               >
                 {isMaximized ? (
                   <span className="relative block size-2.5">
@@ -918,7 +918,7 @@ function ExpandedPreviewModal({
                 onClick={handleReload}
                 title="Recargar"
                 aria-label={reloadLabel}
-                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/[0.09] hover:text-text-primary"
+                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/9 hover:text-text-primary"
               >
                 <RotateCw
                   className={cn("size-3.5", isReloading && "animate-spin")}
@@ -929,7 +929,7 @@ function ExpandedPreviewModal({
                 target="_blank"
                 rel="noreferrer"
                 title={externalTitle}
-                className="inline-flex size-7 items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/[0.09] hover:text-text-primary"
+                className="inline-flex size-7 items-center justify-center rounded-[7px] text-text-secondary transition-colors hover:bg-white/9 hover:text-text-primary"
               >
                 <ExternalLink className="size-3.5" />
               </a>
@@ -945,7 +945,7 @@ function ExpandedPreviewModal({
                 onClick={triggerClose}
                 aria-label="Minimizar ventana"
                 title="Minimizar"
-                className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full bg-white/[0.07] text-text-secondary transition-colors hover:bg-white/[0.15] hover:text-text-primary"
+                className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full bg-white/[0.07] text-text-secondary transition-colors hover:bg-white/15 hover:text-text-primary"
               >
                 <span className="h-[1.5px] w-2.5 rounded-full bg-current" />
               </button>
@@ -954,7 +954,7 @@ function ExpandedPreviewModal({
                 onClick={toggleMaximize}
                 aria-label={isMaximized ? "Restaurar ventana" : "Maximizar"}
                 title={isMaximized ? "Restaurar" : "Maximizar"}
-                className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full bg-white/[0.07] text-text-secondary transition-colors hover:bg-white/[0.15] hover:text-text-primary"
+                className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full bg-white/[0.07] text-text-secondary transition-colors hover:bg-white/15 hover:text-text-primary"
               >
                 <span className="size-2 rounded-[1.5px] border-[1.4px] border-current" />
               </button>
@@ -963,7 +963,7 @@ function ExpandedPreviewModal({
                 onClick={triggerClose}
                 aria-label="Cerrar ventana"
                 title="Cerrar (Esc)"
-                className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full bg-white/[0.09] text-text-primary/85 transition-colors hover:bg-white/[0.2] hover:text-white"
+                className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full bg-white/9 text-text-primary/85 transition-colors hover:bg-white/20 hover:text-white"
               >
                 <X className="size-3" strokeWidth={2.2} />
               </button>
@@ -981,7 +981,7 @@ function ExpandedPreviewModal({
             ref={readmeScrollRef}
             className="mate-chat-scroll relative flex-1 overflow-y-auto bg-[#090b0f]"
           >
-            <div className="mx-auto w-full max-w-[780px] px-5 py-6 sm:px-9 sm:py-8">
+            <div className="mx-auto w-full max-w-195 px-5 py-6 sm:px-9 sm:py-8">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
                 <div className="flex min-w-0 items-center gap-2 font-mono text-[11.5px] text-text-tertiary">
                   <BookOpen className="size-3.5 shrink-0 text-text-secondary" />
@@ -1029,12 +1029,12 @@ function ExpandedPreviewModal({
                   scrollContainerRef={readmeScrollRef}
                 />
               ) : isReadmeError ? (
-                <div className="flex min-h-[280px] flex-col items-center justify-center gap-4 text-center">
+                <div className="flex min-h-70 flex-col items-center justify-center gap-4 text-center">
                   <div className="flex flex-col items-center gap-1.5">
                     <p className="text-[14px] font-medium text-text-primary">
                       No se pudo cargar el README desde GitHub
                     </p>
-                    <p className="max-w-[440px] text-[12.5px] leading-relaxed text-text-secondary">
+                    <p className="max-w-110 text-[12.5px] leading-relaxed text-text-secondary">
                       {getProjectFallbackDescription(preview.project)}
                     </p>
                   </div>
@@ -1059,7 +1059,7 @@ function ExpandedPreviewModal({
                   </div>
                 </div>
               ) : (
-                <div className="flex min-h-[280px] flex-col items-center justify-center gap-2.5 text-center">
+                <div className="flex min-h-70 flex-col items-center justify-center gap-2.5 text-center">
                   <Loader2
                     className="size-5 animate-spin text-text-secondary/80"
                     strokeWidth={1.75}
@@ -1166,7 +1166,7 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
             </span>
           </div>
 
-          <p className="mt-1.5 line-clamp-2 min-h-[38px] text-[12.5px] leading-[1.5] text-text-secondary sm:text-[13px]">
+          <p className="mt-1.5 line-clamp-2 min-h-9.5 text-[12.5px] leading-[1.5] text-text-secondary sm:text-[13px]">
             {description}
           </p>
         </div>
@@ -1175,7 +1175,7 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
           {pills.map((pill) => (
             <span
               key={pill}
-              className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.045] px-2.5 py-0.5 text-[11px] font-medium text-text-secondary/95"
+              className="inline-flex items-center rounded-full border border-white/10 bg-white/4.5 px-2.5 py-0.5 text-[11px] font-medium text-text-secondary/95"
             >
               {pill}
             </span>
@@ -1681,7 +1681,7 @@ export function ProjectsCarousel({
       >
         {/* Perspective on immediate parent with flat compositing prevents zIndex and backdrop-filter clipping */}
         <div
-          className="relative flex h-full w-full items-center justify-center"
+          className="relative flex size-full items-center justify-center"
           style={{
             perspective: isCompact ? "1050px" : "1500px",
             perspectiveOrigin: "50% 48%",
@@ -1756,7 +1756,7 @@ export function ProjectsCarousel({
               data-no-drag="true"
               onClick={() => stepBy(-1)}
               aria-label="Proyecto anterior"
-              className="pointer-events-auto absolute top-1/2 left-1 z-70 inline-flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-text-secondary/65 transition-all duration-200 hover:bg-white/[0.06] hover:text-text-primary active:scale-95 sm:left-3 sm:size-14 lg:left-6 lg:size-16"
+              className="pointer-events-auto absolute top-1/2 left-1 z-70 inline-flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-text-secondary/65 transition-all duration-200 hover:bg-white/6 hover:text-text-primary active:scale-95 sm:left-3 sm:size-14 lg:left-6 lg:size-16"
             >
               <ChevronLeft
                 className="size-7 sm:size-8 lg:size-9"
@@ -1768,7 +1768,7 @@ export function ProjectsCarousel({
               data-no-drag="true"
               onClick={() => stepBy(1)}
               aria-label="Proyecto siguiente"
-              className="pointer-events-auto absolute top-1/2 right-1 z-70 inline-flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-text-secondary/65 transition-all duration-200 hover:bg-white/[0.06] hover:text-text-primary active:scale-95 sm:right-3 sm:size-14 lg:right-6 lg:size-16"
+              className="pointer-events-auto absolute top-1/2 right-1 z-70 inline-flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-text-secondary/65 transition-all duration-200 hover:bg-white/6 hover:text-text-primary active:scale-95 sm:right-3 sm:size-14 lg:right-6 lg:size-16"
             >
               <ChevronRight
                 className="size-7 sm:size-8 lg:size-9"
