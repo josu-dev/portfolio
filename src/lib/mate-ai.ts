@@ -36,6 +36,7 @@ export interface WebLlmModelOption {
   fallbackId: WebLlmModel
   label: string
   shortLabel: string
+  sizeLabel: string
   summary: string
   supportsReasoning: boolean
   contextLength: number
@@ -52,6 +53,7 @@ export const WEB_LLM_MODELS: ReadonlyArray<WebLlmModelOption> = [
     fallbackId: "LFM2.5-1.2B-Instruct-q4f32_1-MLC",
     label: "WebLLM · LFM 2.5",
     shortLabel: "LFM 2.5",
+    sizeLabel: "1.2B",
     summary: "1.2B · Rápido en WebGPU",
     supportsReasoning: false,
     contextLength: DEFAULT_WEB_LLM_CONTEXT_LENGTH,
@@ -61,8 +63,19 @@ export const WEB_LLM_MODELS: ReadonlyArray<WebLlmModelOption> = [
     fallbackId: "Qwen3.5-2B-q4f32_1-MLC",
     label: "WebLLM · Qwen 3.5 2B",
     shortLabel: "Qwen 3.5",
+    sizeLabel: "2B",
     summary: "2B · Con razonamiento",
     supportsReasoning: true,
+    contextLength: DEFAULT_WEB_LLM_CONTEXT_LENGTH,
+  },
+  {
+    id: "Llama-3.2-3B-Instruct-q4f16_1-MLC",
+    fallbackId: "Llama-3.2-3B-Instruct-q4f32_1-MLC",
+    label: "WebLLM · Llama 3.2 3B",
+    shortLabel: "Llama 3.2",
+    sizeLabel: "3B",
+    summary: "3B · Meta · Multilingüe",
+    supportsReasoning: false,
     contextLength: DEFAULT_WEB_LLM_CONTEXT_LENGTH,
   },
 ]

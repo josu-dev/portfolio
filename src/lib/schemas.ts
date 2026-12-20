@@ -4,7 +4,7 @@ export const promptFormSchema = v.object({
   prompt: v.pipe(
     v.string(),
     v.trim(),
-    v.minLength(1, "Escribí una pregunta para El mate de Josu."),
+    v.minLength(1, "Escribí una pregunta para el Mate de Josu."),
     v.maxLength(600, "Tu mensaje es demasiado largo (máx. 600 caracteres)."),
   ),
 })
@@ -23,6 +23,7 @@ export type AiEngineMode = v.InferOutput<typeof aiEngineModeSchema>
 export const webLlmModelIdSchema = v.picklist([
   "LFM2.5-1.2B-Instruct-q4f16_1-MLC",
   "Qwen3.5-2B-q4f16_1-MLC",
+  "Llama-3.2-3B-Instruct-q4f16_1-MLC",
 ])
 
 export type WebLlmModelOptionId = v.InferOutput<typeof webLlmModelIdSchema>
