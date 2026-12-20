@@ -26,6 +26,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command"
+import { trackEvent } from "@/lib/analytics"
 import { WEB_LLM_MODELS, type EngineLoadState } from "@/lib/mate-ai"
 import { RESUME_FILES } from "@/lib/portfolio-data"
 
@@ -78,7 +79,11 @@ export function CommandPalette({
   onNavigatePath,
   onTriggerRandomMateState,
 }: CommandPaletteProps) {
-  const runAndClose = (fn: () => void) => {
+  const runAndClose = (action: string, fn: () => void) => {
+    trackEvent("command_palette_action", {
+      action,
+      route: currentRoute,
+    })
     onOpenChange(false)
     fn()
   }
@@ -88,12 +93,12 @@ export function CommandPalette({
       open={open}
       onOpenChange={onOpenChange}
       title="Comandos del Estudio"
-      description="Navegá por el portfolio, consultá a El mate de Josu o configurá la IA embebida."
+      description="Navegá por el portfolio, consultá al Mate de Josu o configurá la IA embebida."
       className="surface-glass max-w-[540px] rounded-2xl! border-white/12 bg-[rgba(16,18,22,0.88)]! shadow-2xl"
     >
       <Command className="bg-transparent! p-1.5 text-foreground">
         <CommandInput
-          placeholder="Buscar comando o preguntarle a El mate de Josu..."
+          placeholder="Buscar comando o preguntarle al Mate de Josu..."
           className="text-foreground placeholder:text-text-tertiary"
         />
         <CommandList className="mt-1">
@@ -102,15 +107,21 @@ export function CommandPalette({
           </CommandEmpty>
 
           <CommandGroup heading="Navegación">
-            <CommandItem onSelect={() => runAndClose(() => onNavigate("/"))}>
+            <CommandItem
+              onSelect={() =>
+                runAndClose("navigate_home", () => onNavigate("/"))
+              }
+            >
               <Home className="text-text-secondary" />
-              <span>Inicio · Estudio El mate de Josu</span>
+              <span>Inicio · El Mate de Josu</span>
               {currentRoute === "home" ? (
                 <CommandShortcut>Actual</CommandShortcut>
               ) : null}
             </CommandItem>
             <CommandItem
-              onSelect={() => runAndClose(() => onNavigate("/projects"))}
+              onSelect={() =>
+                runAndClose("navigate_projects", () => onNavigate("/projects"))
+              }
             >
               <FolderGit2 className="text-text-secondary" />
               <span>Proyectos · Carrusel de repositorios</span>
@@ -119,7 +130,9 @@ export function CommandPalette({
               ) : null}
             </CommandItem>
             <CommandItem
-              onSelect={() => runAndClose(() => onNavigate("/blog"))}
+              onSelect={() =>
+                runAndClose("navigate_blog", () => onNavigate("/blog"))
+              }
             >
               <BookOpen className="text-text-secondary" />
               <span>Blog · Notas y artículos técnicos</span>
@@ -128,7 +141,9 @@ export function CommandPalette({
               ) : null}
             </CommandItem>
             <CommandItem
-              onSelect={() => runAndClose(() => onNavigate("/contact"))}
+              onSelect={() =>
+                runAndClose("navigate_contact", () => onNavigate("/contact"))
+              }
             >
               <Mail className="text-text-secondary" />
               <span>Contacto · ¿Hablamos?</span>
@@ -140,10 +155,10 @@ export function CommandPalette({
 
           <CommandSeparator className="bg-white/8" />
 
-          <CommandGroup heading="Explorar con El mate de Josu">
+          <CommandGroup heading="Explorar con el Mate de Josu">
             <CommandItem
               onSelect={() =>
-                runAndClose(() =>
+                runAndClose("prompt_studio_tour", () =>
                   onSendPrompt(
                     "Iniciá un tour rápido por este estudio y contame qué construye Josu.",
                   ),
@@ -155,7 +170,7 @@ export function CommandPalette({
             </CommandItem>
             <CommandItem
               onSelect={() =>
-                runAndClose(() =>
+                runAndClose("prompt_robotscript", () =>
                   onSendPrompt("¿Qué es RobotScript y cómo funciona?"),
                 )
               }
@@ -164,13 +179,19 @@ export function CommandPalette({
               <span>¿Qué es RobotScript?</span>
             </CommandItem>
             <CommandItem
-              onSelect={() => runAndClose(() => onNavigate("/projects"))}
+              onSelect={() =>
+                runAndClose("explore_repositories", () =>
+                  onNavigate("/projects"),
+                )
+              }
             >
               <FolderGit2 className="text-text-secondary" />
               <span>Explorar repositorios</span>
             </CommandItem>
             <CommandItem
-              onSelect={() => runAndClose(() => onNavigate("/contact"))}
+              onSelect={() =>
+                runAndClose("explore_contact", () => onNavigate("/contact"))
+              }
             >
               <Mail className="text-text-secondary" />
               <span>Ir a Contacto · Colaboraciones & Open Source</span>
@@ -190,7 +211,9 @@ export function CommandPalette({
                 <CommandItem
                   key={model.id}
                   onSelect={() =>
-                    runAndClose(() => onSelectWebLlmModel(model.id))
+                    runAndClose(`select_webllm_${model.id}`, () =>
+                      onSelectWebLlmModel(model.id),
+                    )
                   }
                   disabled={!capabilities?.webGpuSupported}
                 >
@@ -212,7 +235,11 @@ export function CommandPalette({
             })}
 
             <CommandItem
-              onSelect={() => runAndClose(() => onSelectEngineMode("auto"))}
+              onSelect={() =>
+                runAndClose("select_engine_auto", () =>
+                  onSelectEngineMode("auto"),
+                )
+              }
             >
               <Zap className="text-text-secondary" />
               <span>
@@ -225,7 +252,11 @@ export function CommandPalette({
             </CommandItem>
 
             {supportsReasoning ? (
-              <CommandItem onSelect={() => runAndClose(onToggleReasoning)}>
+              <CommandItem
+                onSelect={() =>
+                  runAndClose("toggle_reasoning", onToggleReasoning)
+                }
+              >
                 <Brain className="text-text-secondary" />
                 <span>
                   {reasoningEffort !== "off"
@@ -248,12 +279,16 @@ export function CommandPalette({
           <CommandSeparator className="bg-white/8" />
 
           <CommandGroup heading="Acciones">
-            <CommandItem onSelect={() => runAndClose(onFocusInput)}>
+            <CommandItem
+              onSelect={() => runAndClose("focus_input", onFocusInput)}
+            >
               <Terminal className="text-text-secondary" />
               <span>Enfocar barra de prompt</span>
               <CommandShortcut>/</CommandShortcut>
             </CommandItem>
-            <CommandItem onSelect={() => runAndClose(onResetChat)}>
+            <CommandItem
+              onSelect={() => runAndClose("reset_chat", onResetChat)}
+            >
               <RotateCcw className="text-text-secondary" />
               <span>Reiniciar conversación</span>
             </CommandItem>
@@ -269,7 +304,11 @@ export function CommandPalette({
                   resume.langLabel.toLowerCase(),
                 ]}
                 onSelect={() =>
-                  runAndClose(() => {
+                  runAndClose(`open_resume_${resume.id}`, () => {
+                    trackEvent("resume_opened", {
+                      variant: resume.id,
+                      source: "command_palette",
+                    })
                     window.open(resume.href, "_blank", "noopener,noreferrer")
                   })
                 }
@@ -290,15 +329,22 @@ export function CommandPalette({
                 "mood",
                 "ring",
               ]}
-              onSelect={() => runAndClose(onTriggerRandomMateState)}
+              onSelect={() =>
+                runAndClose(
+                  "trigger_random_mate_state",
+                  onTriggerRandomMateState,
+                )
+              }
             >
               <Shuffle className="text-text-secondary" />
-              <span>Probar estado aleatorio de El mate de Josu</span>
+              <span>Probar estado aleatorio del Mate</span>
               <CommandShortcut>Demo</CommandShortcut>
             </CommandItem>
             <CommandItem
               onSelect={() =>
-                runAndClose(() => onNavigatePath("/repositories/featured"))
+                runAndClose("test_not_found", () =>
+                  onNavigatePath("/repositories/featured"),
+                )
               }
             >
               <Compass className="text-text-secondary" />
@@ -307,7 +353,9 @@ export function CommandPalette({
             </CommandItem>
             <CommandItem
               onSelect={() =>
-                runAndClose(() => onNavigatePath("/server-error"))
+                runAndClose("test_server_error", () =>
+                  onNavigatePath("/server-error"),
+                )
               }
             >
               <AlertTriangle className="text-text-secondary" />

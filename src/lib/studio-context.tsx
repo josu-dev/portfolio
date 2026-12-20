@@ -19,6 +19,7 @@ import {
   type RefObject,
 } from "react"
 
+import { trackEvent, type MatePromptSource } from "@/lib/analytics"
 import { findBlogPostByQuery } from "@/lib/blog"
 import {
   DEFAULT_WEB_LLM_MODEL,
@@ -79,7 +80,7 @@ interface StudioContextValue {
   messages: ReadonlyArray<UIMessage>
   isLoading: boolean
   chatError: string | null
-  sendPrompt: (prompt: string) => void
+  sendPrompt: (prompt: string, source?: MatePromptSource) => void
   stop: () => void
   clear: () => void
   aiState: OnDeviceAiState
@@ -285,9 +286,21 @@ export function StudioProvider({ children }: { children: ReactNode }) {
 
   const reasoningEnabled = reasoningEffort !== "off"
 
-  const setReasoningEnabled = useCallback((enabled: boolean) => {
-    setReasoningEffort(enabled ? lastActiveEffortRef.current : "off")
+  const updateReasoningEffort = useCallback((effort: ReasoningEffort) => {
+    setReasoningEffort(effort)
+    trackEvent("mate_reasoning_changed", {
+      enabled: effort !== "off",
+      effort,
+      route: sceneModeRef.current,
+    })
   }, [])
+
+  const setReasoningEnabled = useCallback(
+    (enabled: boolean) => {
+      updateReasoningEffort(enabled ? lastActiveEffortRef.current : "off")
+    },
+    [updateReasoningEffort],
+  )
 
   const sceneModeRef = useRef<StudioSceneMode>(sceneMode)
   sceneModeRef.current = sceneMode
@@ -428,8 +441,20 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         getCurrentRoute: () => sceneModeRef.current,
         getActiveArticle: () => activeArticleRef.current,
         navigateTo,
-        openCommands: () => setCommandOpen(true),
+        openCommands: () => {
+          trackEvent("command_palette_opened", {
+            route: sceneModeRef.current,
+            trigger: "tool",
+          })
+          setCommandOpen(true)
+        },
         pulseMateMood,
+        onToolCalled: (toolName) => {
+          trackEvent("mate_tool_called", {
+            tool_name: toolName,
+            route: sceneModeRef.current,
+          })
+        },
       }),
     [navigateTo, pulseMateMood],
   )
@@ -697,7 +722,15 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     "Mod+P",
     (event) => {
       event.preventDefault()
-      setCommandOpen((open) => !open)
+      setCommandOpen((open) => {
+        if (!open) {
+          trackEvent("command_palette_opened", {
+            route: sceneModeRef.current,
+            trigger: "hotkey",
+          })
+        }
+        return !open
+      })
     },
     { ignoreInputs: false },
   )
@@ -722,6 +755,9 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       statusText: "Iniciando descarga de Prompt API...",
       errorMessage: null,
     })
+    trackEvent("mate_prompt_api_load_started", {
+      route: sceneModeRef.current,
+    })
     try {
       await preloadPromptApiEngine((progress, text) => {
         setPromptApiLoadState({
@@ -742,6 +778,9 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         statusText: "Prompt API listo",
         errorMessage: null,
       })
+      trackEvent("mate_prompt_api_loaded", {
+        route: sceneModeRef.current,
+      })
       promptApiCompleteTimerRef.current = window.setTimeout(() => {
         setPromptApiLoadState((prev) =>
           prev.status === "ready" && prev.phase === "complete"
@@ -755,6 +794,9 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         activeEngine: "prompt-api",
       }))
     } catch (err) {
+      trackEvent("mate_prompt_api_failed", {
+        route: sceneModeRef.current,
+      })
       setPromptApiLoadState({
         status: "error",
         progress: 0,
@@ -808,6 +850,10 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         downloadPhase: "downloading",
         errorMessage: null,
       }))
+      trackEvent("mate_webllm_load_started", {
+        model: targetModel,
+        route: sceneModeRef.current,
+      })
       try {
         const { supportsReasoning: webLlmSupportsReasoning } =
           await preloadWebLlmEngine(targetModel, (progress, text, phase) => {
@@ -826,6 +872,10 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         setLoadingWebLlmModel(null)
         setLoadedWebLlmModel(targetModel)
         setCachedWebLlmModels((prev) => ({ ...prev, [targetModel]: true }))
+        trackEvent("mate_webllm_loaded", {
+          model: targetModel,
+          route: sceneModeRef.current,
+        })
 
         setAiState((prev) => ({
           ...prev,
@@ -850,6 +900,10 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         loadingWebLlmModelRef.current = null
         setLoadingWebLlmModel(null)
         setErrorWebLlmModel(targetModel)
+        trackEvent("mate_webllm_failed", {
+          model: targetModel,
+          route: sceneModeRef.current,
+        })
         setAiState((prev) => ({
           ...prev,
           webLlmModel: targetModel,
@@ -871,6 +925,10 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       engineModeRef.current = "web-llm"
       setWebLlmModel(modelOptionId)
       setEngineMode("web-llm")
+      trackEvent("mate_webllm_model_selected", {
+        model: modelOptionId,
+        route: sceneModeRef.current,
+      })
       if (
         capabilities?.webGpuSupported &&
         loadedWebLlmModelRef.current !== modelOptionId &&
@@ -886,6 +944,10 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     (mode: AiEngineMode) => {
       engineModeRef.current = mode
       setEngineMode(mode)
+      trackEvent("mate_engine_selected", {
+        engine_mode: mode,
+        route: sceneModeRef.current,
+      })
       if (
         mode === "web-llm" &&
         capabilities?.webGpuSupported &&
@@ -905,10 +967,10 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   )
 
   const toggleReasoning = useCallback(() => {
-    setReasoningEffort((prev) =>
-      prev === "off" ? lastActiveEffortRef.current : "off",
-    )
-  }, [])
+    const nextEffort =
+      reasoningEffortRef.current === "off" ? lastActiveEffortRef.current : "off"
+    updateReasoningEffort(nextEffort)
+  }, [updateReasoningEffort])
 
   const resolvedWebLlmModelStates = useMemo<
     Record<WebLlmModelOptionId, EngineLoadState>
@@ -1065,9 +1127,22 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     ],
   )
 
+  const effectiveEngineRef = useRef<"prompt-api" | "web-llm" | "instant">(
+    effectiveEngine,
+  )
+  effectiveEngineRef.current = effectiveEngine
+
   const sendPrompt = useCallback(
-    (prompt: string) => {
+    (prompt: string, source: MatePromptSource = "input") => {
       clearMateMessage()
+      trackEvent("mate_prompt_sent", {
+        source,
+        route: sceneModeRef.current,
+        engine_mode: engineModeRef.current,
+        effective_engine: effectiveEngineRef.current,
+        web_llm_model: webLlmModelRef.current,
+        reasoning_effort: reasoningEffortRef.current,
+      })
       void sendMessage(prompt)
     },
     [clearMateMessage, sendMessage],
@@ -1076,6 +1151,9 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const clearChat = useCallback(() => {
     clearMateMessage()
     clear()
+    trackEvent("mate_chat_reset", {
+      route: sceneModeRef.current,
+    })
   }, [clear, clearMateMessage])
 
   useEffect(() => {
@@ -1174,7 +1252,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       webLlmModel,
       selectWebLlmModel,
       reasoningEffort,
-      setReasoningEffort,
+      setReasoningEffort: updateReasoningEffort,
       reasoningEnabled,
       setReasoningEnabled,
       toggleReasoning,
@@ -1221,6 +1299,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       webLlmModel,
       selectWebLlmModel,
       reasoningEffort,
+      updateReasoningEffort,
       reasoningEnabled,
       setReasoningEnabled,
       toggleReasoning,

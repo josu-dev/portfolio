@@ -23,11 +23,12 @@ import { cn } from "@/lib/utils"
 
 import type { UseChatReturn } from "@tanstack/ai-react"
 import type { RefObject } from "react"
+import type { MatePromptSource } from "@/lib/analytics"
 import type { AiEngineMode } from "@/lib/schemas"
 
 interface CompanionDockProps {
   chat: UseChatReturn
-  onSendPrompt: (text: string) => void
+  onSendPrompt: (text: string, source?: MatePromptSource) => void
   onReset: () => void
   onOpenCommands: () => void
   onNavigateProjects: () => void
@@ -166,7 +167,7 @@ export function CompanionDock({
     <div className="pointer-events-none relative z-10 flex min-h-dvh w-full flex-col items-center justify-between px-4 pt-[7vh] pb-6 sm:px-6 sm:pt-[9.5vh] sm:pb-7">
       <section
         ref={mateSectionRef}
-        aria-label="El mate de Josu"
+        aria-label="El Mate de Josu"
         className="pointer-events-auto flex w-full max-w-[630px] flex-col gap-2.5"
       >
         <div className="relative">
@@ -236,7 +237,7 @@ export function CompanionDock({
               <div key={statusMessage.id} className="min-h-[46px]">
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <span className="font-mono text-[10.5px] text-text-tertiary">
-                    El mate de Josu
+                    El Mate de Josu
                   </span>
                   {onDismissStatus ? (
                     <button
@@ -276,7 +277,7 @@ export function CompanionDock({
                       <button
                         type="button"
                         onClick={onDismissStatus}
-                        aria-label="Cerrar aviso de El mate de Josu"
+                        aria-label="Cerrar aviso del Mate de Josu"
                         className="mt-0.5 inline-flex shrink-0 cursor-pointer items-center justify-center rounded p-0.5 text-text-tertiary transition-colors hover:bg-white/8 hover:text-text-primary"
                       >
                         <X className="size-3" />
@@ -309,7 +310,7 @@ export function CompanionDock({
                       } else if (item.action === "navigate-contact") {
                         onNavigateContact()
                       } else if (item.prompt) {
-                        onSendPrompt(item.prompt)
+                        onSendPrompt(item.prompt, "quick_chip")
                       }
                     }}
                     style={{ animationDelay: `${160 + idx * 40}ms` }}
@@ -357,7 +358,7 @@ export function CompanionDock({
           onClick={onOpenCommands}
           className="group inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium text-text-tertiary transition-colors hover:text-text-secondary"
         >
-          <span>El mate de Josu</span>
+          <span>El Mate de Josu</span>
           <span className="opacity-45">·</span>
           <span>Presioná</span>
           <kbd className="studio-kbd rounded-[6px] px-2 py-1 text-[11px] text-text-secondary transition-colors group-hover:border-white/25 group-hover:text-text-primary">

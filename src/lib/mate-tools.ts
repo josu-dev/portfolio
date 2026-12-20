@@ -28,6 +28,7 @@ export interface MateToolActions {
   ) => void
   openCommands: () => void
   pulseMateMood: (mood: MateMood, durationMs?: number) => void
+  onToolCalled?: (toolName: string) => void
 }
 
 function normalizeText(value: string): string {
@@ -197,7 +198,10 @@ async function execListBlogPosts(args: { query?: string }) {
       title: post.title,
       subtitle: post.subtitle,
       category: post.category,
+      draft: post.draft,
       date: post.dateLabel,
+      draftedAt: post.draftedAt ?? null,
+      publishedAt: post.publishedAt ?? null,
       readingTimeMinutes: post.readingTimeMinutes,
       tags: post.tags,
     })),
@@ -382,24 +386,51 @@ export function createMateTools(actions: MateToolActions): {
     ],
   })
 
+  const trackTool = <TArgs, TResult>(
+    name: string,
+    fn: (args: TArgs) => Promise<TResult>,
+  ) => {
+    return async (args: TArgs) => {
+      actions.onToolCalled?.(name)
+      return fn(args)
+    }
+  }
+
+  const trackedNavigate = trackTool("navigate_to", execNavigate)
+  const trackedListProjects = trackTool("list_projects", execListProjects)
+  const trackedGetProjectDetails = trackTool(
+    "get_project_details",
+    execGetProjectDetails,
+  )
+  const trackedListBlogPosts = trackTool("list_blog_posts", execListBlogPosts)
+  const trackedReadActiveArticle = trackTool(
+    "read_active_article",
+    execReadActiveArticle,
+  )
+  const trackedOpenCommands = trackTool("open_commands", execOpenCommands)
+  const trackedGetStudioContext = trackTool(
+    "get_studio_context",
+    execGetStudioContext,
+  )
+
   const agentTools: Array<AnyServerTool> = [
-    navigateToDef.server(execNavigate),
-    listProjectsDef.server(execListProjects),
-    getProjectDetailsDef.server(execGetProjectDetails),
-    listBlogPostsDef.server(execListBlogPosts),
-    readActiveArticleDef.server(execReadActiveArticle),
-    openCommandsDef.server(execOpenCommands),
-    getStudioContextDef.server(execGetStudioContext),
+    navigateToDef.server(trackedNavigate),
+    listProjectsDef.server(trackedListProjects),
+    getProjectDetailsDef.server(trackedGetProjectDetails),
+    listBlogPostsDef.server(trackedListBlogPosts),
+    readActiveArticleDef.server(trackedReadActiveArticle),
+    openCommandsDef.server(trackedOpenCommands),
+    getStudioContextDef.server(trackedGetStudioContext),
   ]
 
   const webMcpTools: Array<AnyClientTool> = [
-    navigateToDef.client(execNavigate),
-    listProjectsDef.client(execListProjects),
-    getProjectDetailsDef.client(execGetProjectDetails),
-    listBlogPostsDef.client(execListBlogPosts),
-    readActiveArticleDef.client(execReadActiveArticle),
-    openCommandsDef.client(execOpenCommands),
-    getStudioContextDef.client(execGetStudioContext),
+    navigateToDef.client(trackedNavigate),
+    listProjectsDef.client(trackedListProjects),
+    getProjectDetailsDef.client(trackedGetProjectDetails),
+    listBlogPostsDef.client(trackedListBlogPosts),
+    readActiveArticleDef.client(trackedReadActiveArticle),
+    openCommandsDef.client(trackedOpenCommands),
+    getStudioContextDef.client(trackedGetStudioContext),
   ]
 
   const webMcpToolOptions: WebMCPToolOptionsByName<Array<AnyClientTool>> = {

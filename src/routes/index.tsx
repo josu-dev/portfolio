@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useEffect, useRef } from "react"
 
 import { CompanionDock } from "@/components/CompanionDock"
+import { trackEvent } from "@/lib/analytics"
 import { useStudio } from "@/lib/studio-context"
 
 export const Route = createFileRoute("/")({
@@ -34,7 +35,13 @@ function StudioHomePage() {
         chat={chat}
         onSendPrompt={sendPrompt}
         onReset={clear}
-        onOpenCommands={() => setCommandOpen(true)}
+        onOpenCommands={() => {
+          trackEvent("command_palette_opened", {
+            route: "home",
+            trigger: "button",
+          })
+          setCommandOpen(true)
+        }}
         onNavigateProjects={() => navigateTo("/projects")}
         onNavigateContact={() => navigateTo("/contact")}
         mateSectionRef={mateSectionRef}

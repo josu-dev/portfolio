@@ -11,6 +11,7 @@ import {
 import { MateStatusText } from "@/components/MateStatusBadge"
 import { MateThinkingIndicator } from "@/components/MateThinkingIndicator"
 import { ProjectsCarousel } from "@/components/ProjectsCarousel"
+import { trackEvent } from "@/lib/analytics"
 import { MATE_STATUS_STYLES } from "@/lib/mate-status"
 import {
   MATE_PROJECTS_GREETING,
@@ -49,12 +50,12 @@ export const Route = createFileRoute("/projects")({
   head: () => ({
     meta: [
       {
-        title: "Proyectos · Josu & El mate de Josu",
+        title: "Proyectos · Josu & El Mate de Josu",
       },
       {
         name: "description",
         content:
-          "Carrusel interactivo 3D con los repositorios públicos de Josu en GitHub, guiado por El mate de Josu.",
+          "Carrusel interactivo 3D con los repositorios públicos de Josu en GitHub, guiado por el Mate de Josu.",
       },
     ],
   }),
@@ -127,6 +128,10 @@ function ProjectsPage() {
       urlSyncTimerRef.current = window.setTimeout(() => {
         urlSyncTimerRef.current = null
         if (nextProject.id === projectParam) return
+        trackEvent("project_selected", {
+          project_id: nextProject.id,
+          via: "carousel",
+        })
         void navigate({
           search: (prev) => ({ ...prev, project: nextProject.id }),
           replace: true,
@@ -203,6 +208,10 @@ function ProjectsPage() {
     action: (typeof PROJECTS_QUICK_CHIPS)[number]["action"],
   ) => {
     if (action === "commands") {
+      trackEvent("command_palette_opened", {
+        route: "projects",
+        trigger: "button",
+      })
       setCommandOpen(true)
       return
     }
@@ -210,6 +219,7 @@ function ProjectsPage() {
       pulseMateMood("speaking", 2200)
       sendPrompt(
         "Hacé un tour breve por los repositorios públicos de Josu y destacá los más interesantes.",
+        "quick_chip",
       )
       return
     }
@@ -217,6 +227,7 @@ function ProjectsPage() {
       pulseMateMood("speaking", 2200)
       sendPrompt(
         `Contame brevemente sobre el repositorio "${activeProject.name}" (${getProjectFallbackDescription(activeProject)}).`,
+        "quick_chip",
       )
     }
   }
@@ -245,7 +256,7 @@ function ProjectsPage() {
 
       <section
         ref={mateViewRef}
-        aria-label="El mate de Josu guía de proyectos"
+        aria-label="El Mate de Josu guía de proyectos"
         className="pointer-events-none relative mx-auto mt-1 flex w-full max-w-[1060px] flex-col items-center md:h-[224px] md:flex-row md:items-center md:justify-center"
       >
         <div
@@ -264,7 +275,7 @@ function ProjectsPage() {
           >
             {mateStatusMessage || hasProjectsChat ? (
               <div className="mb-1.5 flex items-center justify-between gap-2 text-[10.5px] text-text-tertiary">
-                <span className="font-mono">El mate de Josu</span>
+                <span className="font-mono">El Mate de Josu</span>
                 <button
                   type="button"
                   onClick={handleResetBubble}
