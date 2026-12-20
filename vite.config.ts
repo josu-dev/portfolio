@@ -65,7 +65,7 @@ const config = defineConfig({
         enabled: true,
         autoStaticPathsDiscovery: true,
         autoSubfolderIndex: true,
-        crawlLinks: true,
+        crawlLinks: false,
         failOnError: true,
         filter: ({ path }) =>
           path !== "/server-error" &&

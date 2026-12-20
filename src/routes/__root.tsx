@@ -11,8 +11,7 @@ import { StudioShell } from "@/components/StudioShell"
 import { NotFoundPage, StudioErrorPage } from "@/components/StudioStatusPage"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AnalyticsProvider } from "@/integrations/posthog/provider"
-
-import TanStackQueryDevtools from "../integrations/tanstack-query/devtools"
+import { tanStackQueryDevtools } from "@/integrations/tanstack-query/devtools"
 
 import appCss from "../styles.css?url"
 
@@ -114,7 +113,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               name: "Tanstack Router",
               render: <TanStackRouterDevtoolsPanel />,
             },
-            TanStackQueryDevtools,
+            tanStackQueryDevtools,
           ]}
         />
         <Scripts />
