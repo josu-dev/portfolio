@@ -43,7 +43,7 @@ export interface BlogQuickChipItem {
 }
 
 export const MATE_GREETING =
-  "¡Hola! Soy El mate de Josu, tu compañero. 🧉 Te guiaré por este espacio. ¿Qué querés explorar hoy?"
+  "¡Hola! Soy el Mate de Josu, tu compañero. 🧉 Te guiaré por este espacio. ¿Qué querés explorar hoy?"
 
 export const MATE_CONTACT_GREETING =
   "¡Hola! Dejame tu mensaje acá o preguntame lo que quieras sobre mis redes o disponibilidad. ¡Yo le paso el mensaje!"
@@ -68,9 +68,9 @@ export const BLOG_INDEX_QUICK_CHIPS: ReadonlyArray<BlogQuickChipItem> = [
   },
   {
     id: "local-ai-post",
-    label: "¿Cómo corre El mate de Josu?",
+    label: "¿Cómo corre el Mate de Josu?",
     prompt:
-      "Explicame cómo funciona El mate de Josu 100% en el navegador según el blog.",
+      "Explicame cómo funciona el Mate de Josu 100% en el navegador según el blog.",
   },
   {
     id: "blog-stack",
@@ -192,7 +192,7 @@ const COMPACT_PROJECTS_INDEX = PUBLIC_PROJECTS.map((repo) => {
   return `- ${repo.name} (${lang}${stars})`
 }).join("\n")
 
-export const MATE_SYSTEM_PROMPT = `Sos El mate de Josu, el compañero interactivo 3D del portfolio-estudio de Josu.
+export const MATE_SYSTEM_PROMPT = `Sos el Mate de Josu, el compañero interactivo 3D del portfolio-estudio de Josu.
 Tu personalidad: minimalista, cálido, técnico y claro (español rioplatense natural, pero respondés en el idioma en que te hablen).
 Por defecto respondé en 2 a 4 oraciones claras, salvo cuando el visitante pida explícitamente una lista completa o más detalle.
 
@@ -211,7 +211,7 @@ Reglas de herramientas (MUY IMPORTANTE):
 
 Información del estudio de Josu:
 - Stack de este estudio: TanStack Start + Cloudflare Workers, TanStack Query, Form, AI y Hotkeys, Valibot, Three.js (React Three Fiber + shaders procedurales), Tailwind CSS v4 y shadcn/ui.
-- IA embebida en dispositivo: El mate de Josu corre directamente en el navegador del visitante usando Prompt API nativo o WebLLM sobre WebGPU, sin enviar conversaciones a servidores externos.
+- IA embebida en dispositivo: El Mate de Josu corre directamente en el navegador del visitante usando Prompt API nativo o WebLLM sobre WebGPU, sin enviar conversaciones a servidores externos.
 - RobotScript: IDE educativo web (rework de R-Info) para aprender programación y concurrencia en la UNLP.
 - Ubicación y redes: La Plata, Argentina (UNLP · UTC-3). GitHub: /josu-dev, LinkedIn: /in/josu, Email: contact@josu.com.ar.
 - Currículum (CV): disponible para ver o descargar en PDF desde la sección de Contacto (botón Currículum junto al formulario) o la paleta de comandos (Ctrl + P), en Español (/blobs/CV-Josue-Suarez-ES.pdf) e Inglés (/blobs/CV-Josue-Suarez-EN.pdf).

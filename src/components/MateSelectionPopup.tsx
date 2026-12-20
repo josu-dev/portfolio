@@ -450,7 +450,7 @@ export function MateSelectionPopup({
     <section
       ref={popoverRef}
       data-mate-selection-popover="true"
-      aria-label="Consultar a El mate de Josu sobre la selección"
+      aria-label="Consultar al Mate de Josu sobre la selección"
       style={{
         left: `${initialCoords.left}px`,
         top: `${initialCoords.top}px`,
@@ -465,7 +465,7 @@ export function MateSelectionPopup({
       {selectionState.mode === "toolbar" ? (
         <div
           role="toolbar"
-          aria-label="Acciones rápidas de El mate de Josu"
+          aria-label="Acciones rápidas del Mate de Josu"
           className="flex items-center gap-0.5"
         >
           <button
@@ -475,8 +475,8 @@ export function MateSelectionPopup({
             onClick={handleExplain}
             title={
               isLoading
-                ? "El mate de Josu está respondiendo..."
-                : "Pedirle a El mate de Josu que explique la selección"
+                ? "El Mate de Josu está respondiendo..."
+                : "Pedirle al Mate de Josu que explique la selección"
             }
             className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-medium tracking-[-0.01em] text-text-primary/92 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-45"
           >
@@ -492,8 +492,8 @@ export function MateSelectionPopup({
               onClick={handleSummarize}
               title={
                 isLoading
-                  ? "El mate de Josu está respondiendo..."
-                  : "Pedirle a El mate de Josu que resuma el fragmento"
+                  ? "El Mate de Josu está respondiendo..."
+                  : "Pedirle al Mate de Josu que resuma el fragmento"
               }
               className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-medium tracking-[-0.01em] text-text-primary/92 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-45"
             >
@@ -506,7 +506,7 @@ export function MateSelectionPopup({
             type="button"
             onMouseDown={preserveSelectionOnMouseDown}
             onClick={handleOpenAsk}
-            title="Hacerle una pregunta libre a El mate de Josu sobre la selección"
+            title="Hacerle una pregunta libre al Mate de Josu sobre la selección"
             className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-medium tracking-[-0.01em] text-text-primary/92 transition-colors hover:bg-white/10 hover:text-white"
           >
             <MessageSquare className="size-3.5 text-text-secondary" />
@@ -541,19 +541,19 @@ export function MateSelectionPopup({
                 spellCheck={false}
                 value={customQuestion}
                 onChange={(event) => setCustomQuestion(event.target.value)}
-                placeholder="Preguntale a El mate de Josu sobre esto..."
-                aria-label="Pregunta para El mate de Josu sobre el texto seleccionado"
+                placeholder="Preguntale al Mate de Josu sobre esto..."
+                aria-label="Pregunta para el Mate de Josu sobre el texto seleccionado"
                 className="h-full w-full bg-transparent text-[12.5px] text-text-primary placeholder:text-text-tertiary/90 focus:outline-none"
               />
 
               <button
                 type="submit"
                 disabled={!hasQuestionText || isLoading}
-                aria-label="Enviar pregunta a El mate de Josu"
+                aria-label="Enviar pregunta al Mate de Josu"
                 title={
                   isLoading
-                    ? "El mate de Josu está respondiendo..."
-                    : "Enviar a El mate de Josu"
+                    ? "El Mate de Josu está respondiendo..."
+                    : "Enviar al Mate de Josu"
                 }
                 className={cn(
                   "inline-flex size-6 shrink-0 items-center justify-center rounded-full border transition-all duration-150",

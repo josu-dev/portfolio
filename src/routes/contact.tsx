@@ -31,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { trackEvent } from "@/lib/analytics"
 import { MATE_STATUS_STYLES } from "@/lib/mate-status"
 import {
   CONTACT_QUICK_CHIPS,
@@ -49,12 +50,12 @@ export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       {
-        title: "Contacto · Josu & El mate de Josu",
+        title: "Contacto · Josu & El Mate de Josu",
       },
       {
         name: "description",
         content:
-          "Colaboraciones, RobotScript, open source o charla técnica — dejá tu mensaje o conversá con El mate de Josu.",
+          "Colaboraciones, RobotScript, open source o charla técnica — dejá tu mensaje o conversá con el Mate de Josu.",
       },
     ],
   }),
@@ -226,6 +227,7 @@ function ContactPage() {
             ? `Revisá antes de enviar: ${firstIssueMessage}`
             : "Revisá los campos del formulario antes de enviar tu mensaje."
 
+      trackEvent("contact_form_submitted", { status: "invalid" })
       setSessionStartCount(messages.length)
       sayMateMessage(feedback, {
         status: "error",
@@ -237,6 +239,7 @@ function ContactPage() {
         // Intentional beat before showing local confirmation
         await new Promise((resolve) => setTimeout(resolve, 260))
         const trimmedName = value.name.trim()
+        trackEvent("contact_form_submitted", { status: "success" })
         setSessionStartCount(messages.length)
         sayMateMessage(
           `¡Listo, ${trimmedName}! Ya tomé nota de tu mensaje y se lo paso a Josu enseguida. Si querés, preguntame algo más mientras tanto.`,
@@ -248,6 +251,7 @@ function ContactPage() {
         )
         formApi.reset()
       } catch (err) {
+        trackEvent("contact_form_submitted", { status: "error" })
         const detail =
           err instanceof Error && err.message.trim()
             ? ` (${err.message.trim()})`
@@ -286,12 +290,17 @@ function ContactPage() {
     if (typeof navigator === "undefined" || !navigator.clipboard) return
     try {
       await navigator.clipboard.writeText("contact@josu.com.ar")
+      trackEvent("social_link_clicked", { network: "email_copy" })
       setCopiedEmail(true)
       window.setTimeout(() => setCopiedEmail(false), 1800)
     } catch {}
   }
 
   const handleResumeSelect = (resume: ResumeFileItem) => {
+    trackEvent("resume_opened", {
+      variant: resume.id,
+      source: "contact",
+    })
     setSessionStartCount(messages.length)
     sayMateMessage(
       `¡Listo! Te abrí el currículum de Josu en ${resume.langLabel}.`,
@@ -454,7 +463,7 @@ function ContactPage() {
                     <ArrowRight className="size-3.5 text-text-primary/85" />
                   </button>
 
-                  <DropdownMenu>
+                  <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>
                       <button
                         type="button"
@@ -527,6 +536,11 @@ function ContactPage() {
                   href={item.href}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => {
+                    if (item.icon === "github" || item.icon === "linkedin") {
+                      trackEvent("social_link_clicked", { network: item.icon })
+                    }
+                  }}
                   className="group inline-flex items-center gap-1.5 transition-colors hover:text-text-primary"
                 >
                   {item.icon === "github" ? (
@@ -543,6 +557,9 @@ function ContactPage() {
               href="https://www.google.com/maps/search/?api=1&query=La+Plata,+Buenos+Aires,+Argentina"
               target="_blank"
               rel="noreferrer"
+              onClick={() => {
+                trackEvent("social_link_clicked", { network: "location" })
+              }}
               className="group inline-flex items-center gap-1.5 transition-colors hover:text-text-primary"
             >
               <MapPin className="size-3.5 text-text-secondary/80 transition-colors group-hover:text-text-primary" />
@@ -553,7 +570,7 @@ function ContactPage() {
 
         <section
           ref={mateViewRef}
-          aria-label="El mate de Josu asistente de contacto"
+          aria-label="El Mate de Josu asistente de contacto"
           className="pointer-events-none flex w-full flex-col items-center lg:pl-2"
         >
           <div className="flex w-full max-w-[440px] flex-col items-center">
@@ -569,7 +586,7 @@ function ContactPage() {
               >
                 {mateStatusMessage || hasContactChat ? (
                   <div className="mb-1.5 flex items-center justify-between gap-2 text-[10.5px] text-text-tertiary">
-                    <span className="font-mono">El mate de Josu</span>
+                    <span className="font-mono">El Mate de Josu</span>
                     <button
                       type="button"
                       onClick={handleResetBubble}
@@ -631,7 +648,7 @@ function ContactPage() {
                   key={chip.id}
                   type="button"
                   disabled={isLoading}
-                  onClick={() => sendPrompt(chip.prompt)}
+                  onClick={() => sendPrompt(chip.prompt, "quick_chip")}
                   style={{ animationDelay: `${405 + index * 48}ms` }}
                   className={cn(
                     "animate-studio-chip studio-chip inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] disabled:pointer-events-none disabled:opacity-45",
@@ -653,10 +670,10 @@ function ContactPage() {
 
             <MatePromptInput
               id="contact-mate-prompt"
-              variant="companion"
+              variant="specular-dark"
               pickerSide="top"
-              placeholder="Preguntale a El mate de Josu o escribí tu mensaje..."
-              submitLabel="Enviar a El mate de Josu"
+              placeholder="Preguntale al Mate de Josu o escribí tu mensaje..."
+              submitLabel="Enviar al Mate de Josu"
               className="animate-studio-rise pointer-events-auto mt-3.5 w-full max-w-[396px]"
               style={{ animationDelay: "530ms" }}
             />
@@ -665,7 +682,7 @@ function ContactPage() {
               className="animate-studio-rise pointer-events-auto mt-2.5 text-center text-[11.5px] text-text-tertiary"
               style={{ animationDelay: "585ms" }}
             >
-              El mate de Josu · Listo para cebarte info y pasar el mensaje
+              El Mate de Josu · Listo para cebarte info y pasar el mensaje
             </p>
           </div>
         </section>

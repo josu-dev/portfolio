@@ -341,7 +341,7 @@ function MateScrollableLayout({ Messages }: LayoutProps<{}, undefined>) {
     <MessageScrollerProvider autoScroll defaultScrollPosition="end">
       <MessageScroller className="h-auto max-h-[260px] sm:max-h-[320px]">
         <MessageScrollerViewport
-          aria-label="Conversación con El mate de Josu"
+          aria-label="Conversación con el Mate de Josu"
           className="mate-chat-scroll max-h-[260px] pr-1.5 sm:max-h-[320px]"
         >
           <MessageScrollerContent className="gap-3.5 pt-6 pb-1">

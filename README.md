@@ -6,7 +6,7 @@ The design was made taking in consideration the following:
 
 - Dark first
 - Minimalist studio aesthetic
-- On-device 3D AI companion ("El mate de Josu")
+- On-device 3D AI companion ("El Mate de Josu")
 - Agentic & accessible experience
 - Native app feel
 

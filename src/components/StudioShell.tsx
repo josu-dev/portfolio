@@ -4,6 +4,8 @@ import { useCallback, useRef } from "react"
 import { CommandPalette } from "@/components/CommandPalette"
 import { MateCanvas } from "@/components/mate-scene/MateCanvas"
 import { MateSelectionPopup } from "@/components/MateSelectionPopup"
+import { StudioLogo } from "@/components/StudioLogo"
+import { trackEvent } from "@/lib/analytics"
 import { MATE_DEMO_STATES, type MateDemoState } from "@/lib/mate-status"
 import { StudioProvider, useStudio } from "@/lib/studio-context"
 import { cn } from "@/lib/utils"
@@ -62,13 +64,22 @@ function StudioShellInner() {
     const next = demoQueueRef.current.shift()
     if (!next) return
     lastDemoIdRef.current = next.id
+    trackEvent("mate_demo_state_triggered", {
+      state_id: next.id,
+      route: sceneMode,
+    })
     sayMateMessage(next.text, {
       status: next.status,
       mood: next.mood,
       durationMs: next.durationMs,
       moodDurationMs: next.moodDurationMs,
     })
-  }, [sayMateMessage])
+  }, [sayMateMessage, sceneMode])
+
+  const handleMateInteract = useCallback(() => {
+    trackEvent("mate_3d_interacted", { route: sceneMode })
+    focusActiveInput()
+  }, [focusActiveInput, sceneMode])
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-clip bg-background text-foreground">
@@ -78,7 +89,7 @@ function StudioShellInner() {
         sceneMode={sceneMode}
         stageAnchorRef={stageAnchorRef}
         disableMultisampling={disableCanvasMultisampling}
-        onMateInteract={focusActiveInput}
+        onMateInteract={handleMateInteract}
       />
 
       <nav
@@ -87,11 +98,18 @@ function StudioShellInner() {
       >
         <Link
           to="/"
+          aria-label="Josu — Inicio"
+          className="inline-flex items-center justify-center rounded-full py-1 pr-2 pl-2.5 text-text-primary/90 transition-colors duration-200 hover:text-white"
+        >
+          <StudioLogo className="h-3.5 w-auto" />
+        </Link>
+        <Link
+          to="/"
           className={cn(
             "rounded-full px-3 py-1 text-[11.5px] font-medium tracking-[-0.01em] transition-all duration-200",
             sceneMode === "home"
               ? "bg-white/10 text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
-              : "text-text-tertiary hover:text-text-secondary",
+              : "text-text-tertiary hover:text-text-primary",
           )}
         >
           Inicio
@@ -102,7 +120,7 @@ function StudioShellInner() {
             "rounded-full px-3 py-1 text-[11.5px] font-medium tracking-[-0.01em] transition-all duration-200",
             sceneMode === "projects"
               ? "bg-white/10 text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
-              : "text-text-tertiary hover:text-text-secondary",
+              : "text-text-tertiary hover:text-text-primary",
           )}
         >
           Proyectos
@@ -113,7 +131,7 @@ function StudioShellInner() {
             "rounded-full px-3 py-1 text-[11.5px] font-medium tracking-[-0.01em] transition-all duration-200",
             sceneMode === "blog"
               ? "bg-white/10 text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
-              : "text-text-tertiary hover:text-text-secondary",
+              : "text-text-tertiary hover:text-text-primary",
           )}
         >
           Blog
@@ -124,7 +142,7 @@ function StudioShellInner() {
             "rounded-full px-3 py-1 text-[11.5px] font-medium tracking-[-0.01em] transition-all duration-200",
             sceneMode === "contact"
               ? "bg-white/10 text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
-              : "text-text-tertiary hover:text-text-secondary",
+              : "text-text-tertiary hover:text-text-primary",
           )}
         >
           Contacto
@@ -141,14 +159,14 @@ function StudioShellInner() {
         isLoading={isLoading}
         onAskMate={(prompt) => {
           pulseMateMood("speaking", 2000)
-          sendPrompt(prompt)
+          sendPrompt(prompt, "selection_popup")
         }}
       />
 
       <CommandPalette
         open={commandOpen}
         onOpenChange={setCommandOpen}
-        onSendPrompt={sendPrompt}
+        onSendPrompt={(prompt) => sendPrompt(prompt, "command_palette")}
         onResetChat={clear}
         onFocusInput={focusActiveInput}
         engineMode={engineMode}

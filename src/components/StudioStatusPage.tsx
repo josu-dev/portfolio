@@ -359,7 +359,7 @@ function StudioStatusPage({
         {studio ? (
           <section
             ref={mateViewRef}
-            aria-label="El mate de Josu asistente de navegación"
+            aria-label="El Mate de Josu asistente de navegación"
             className="pointer-events-none flex w-full flex-col items-center lg:pl-2"
           >
             <div className="flex w-full max-w-[440px] flex-col items-center">
@@ -375,7 +375,7 @@ function StudioStatusPage({
                 >
                   {mateStatusMessage || hasSessionChat ? (
                     <div className="mb-1.5 flex items-center justify-between gap-2 text-[10.5px] text-text-tertiary">
-                      <span className="font-mono">El mate de Josu</span>
+                      <span className="font-mono">El Mate de Josu</span>
                       <button
                         type="button"
                         onClick={handleResetBubble}
@@ -452,7 +452,7 @@ function StudioStatusPage({
                 variant="companion"
                 pickerSide="top"
                 placeholder={inputPlaceholder}
-                submitLabel="Enviar a El mate de Josu"
+                submitLabel="Enviar al Mate de Josu"
                 className="animate-studio-rise pointer-events-auto mt-3.5 w-full max-w-[396px]"
                 style={{ animationDelay: "530ms" }}
               />
@@ -493,8 +493,8 @@ export function NotFoundPage(_props?: NotFoundRouteProps) {
       }
       pathname={pathname}
       mateGreeting={MATE_NOT_FOUND_GREETING}
-      inputPlaceholder="Preguntale a El mate de Josu dónde ir..."
-      caption="El mate de Josu · Modo asistencia de navegación"
+      inputPlaceholder="Preguntale al Mate de Josu dónde ir..."
+      caption="El Mate de Josu · Modo asistencia de navegación"
     />
   )
 }
@@ -537,8 +537,8 @@ export function StudioErrorPage({ error, reset }: ErrorComponentProps) {
       pathname={pathname}
       errorDetail={errorMessage}
       mateGreeting={MATE_ERROR_GREETING}
-      inputPlaceholder="Preguntale a El mate de Josu dónde ir..."
-      caption="El mate de Josu · Modo recuperación del estudio"
+      inputPlaceholder="Preguntale al Mate de Josu dónde ir..."
+      caption="El Mate de Josu · Modo recuperación del estudio"
       onRetry={handleRetry}
     />
   )

@@ -10,6 +10,7 @@ import {
 import { MatePromptInput } from "@/components/MatePromptInput"
 import { MateStatusText } from "@/components/MateStatusBadge"
 import { MateThinkingIndicator } from "@/components/MateThinkingIndicator"
+import { trackEvent } from "@/lib/analytics"
 import { MATE_STATUS_STYLES } from "@/lib/mate-status"
 import { useStudio } from "@/lib/studio-context"
 import { cn } from "@/lib/utils"
@@ -43,9 +44,9 @@ export function BlogCompanionColumn({
   sessionKey,
   greeting,
   quickChips,
-  placeholder = "Preguntale a El mate de Josu sobre el post...",
+  placeholder = "Preguntale al Mate de Josu sobre el post...",
   submitLabel = "Preguntar",
-  caption = "El mate de Josu · Asistente de lectura activo",
+  caption = "El Mate de Josu · Asistente de lectura",
 }: BlogCompanionColumnProps) {
   const {
     messages,
@@ -142,7 +143,7 @@ export function BlogCompanionColumn({
   return (
     <aside
       ref={mateViewRef}
-      aria-label="El mate de Josu asistente de lectura"
+      aria-label="El Mate de Josu asistente de lectura"
       className="pointer-events-none flex w-full flex-col items-center lg:sticky lg:top-0 lg:h-dvh lg:justify-center lg:pl-2"
     >
       <div className="flex w-full max-w-[440px] flex-col items-center">
@@ -158,7 +159,7 @@ export function BlogCompanionColumn({
           >
             {mateStatusMessage || hasSessionChat ? (
               <div className="mb-1.5 flex items-center justify-between gap-2 text-[10.5px] text-text-tertiary">
-                <span className="font-mono">El mate de Josu</span>
+                <span className="font-mono">El Mate de Josu</span>
                 <button
                   type="button"
                   onClick={handleResetBubble}
@@ -222,6 +223,13 @@ export function BlogCompanionColumn({
                 href={chip.href}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => {
+                  trackEvent("blog_quick_chip_clicked", {
+                    session_key: sessionKey,
+                    chip_id: chip.id,
+                    kind: "link",
+                  })
+                }}
                 style={{ animationDelay: `${340 + index * 44}ms` }}
                 className="animate-studio-chip studio-chip inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-center text-[12px] font-medium tracking-[-0.01em]"
               >
@@ -235,8 +243,13 @@ export function BlogCompanionColumn({
                 disabled={isLoading}
                 onClick={() => {
                   if (!chip.prompt) return
+                  trackEvent("blog_quick_chip_clicked", {
+                    session_key: sessionKey,
+                    chip_id: chip.id,
+                    kind: "prompt",
+                  })
                   pulseMateMood("speaking", 2000)
-                  sendPrompt(chip.prompt)
+                  sendPrompt(chip.prompt, "quick_chip")
                 }}
                 style={{ animationDelay: `${340 + index * 44}ms` }}
                 className={cn(
@@ -251,7 +264,7 @@ export function BlogCompanionColumn({
 
         <MatePromptInput
           id="blog-mate-prompt"
-          variant="companion"
+          variant="specular-dark"
           pickerSide="top"
           placeholder={placeholder}
           submitLabel={submitLabel}

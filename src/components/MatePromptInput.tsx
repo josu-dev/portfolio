@@ -9,6 +9,7 @@ import {
 } from "react"
 
 import { ModelEffortPicker } from "@/components/ModelEffortPicker"
+import { SpecularFieldBorder } from "@/components/ui/specular-field"
 import { promptFormSchema } from "@/lib/schemas"
 import { useStudio } from "@/lib/studio-context"
 import { cn } from "@/lib/utils"
@@ -19,7 +20,7 @@ export interface MatePromptInputProps {
   id?: string
   placeholder?: string
   submitLabel?: string
-  variant?: "recessed" | "companion"
+  variant?: "recessed" | "companion" | "specular" | "specular-dark"
   pickerSide?: "top" | "bottom"
   /** Defaults to `studio.sendPrompt`. */
   onSendPrompt?: (prompt: string) => void
@@ -71,6 +72,11 @@ export function MatePromptInput({
 
   const syncTextareaHeight = useCallback((el: HTMLTextAreaElement | null) => {
     if (!el) return
+    if (el.value.length === 0) {
+      el.style.height = ""
+      el.style.overflowY = "hidden"
+      return
+    }
     el.style.height = "auto"
     const nextHeight = Math.min(el.scrollHeight, MAX_TEXTAREA_HEIGHT)
     el.style.height = `${nextHeight}px`
@@ -114,15 +120,25 @@ export function MatePromptInput({
       <form.Field name="prompt">
         {(field) => {
           const hasPromptText = field.state.value.trim().length > 0
-          return (
+          const isSpecular =
+            variant === "specular" || variant === "specular-dark"
+          const container = (
             <div
               className={cn(
-                "flex min-h-11 items-end gap-2 py-2 pr-2",
+                "relative flex min-h-11 items-end gap-2 py-2 pr-2",
                 variant === "companion"
                   ? "mate-contact-input rounded-[11px] pl-3.5"
-                  : "surface-recessed rounded-[10px] pl-4",
+                  : variant === "specular-dark"
+                    ? "mate-specular-dark-input rounded-[8px] pl-3.5"
+                    : variant === "specular"
+                      ? "mate-specular-input rounded-[8px] pl-3.5"
+                      : "surface-recessed rounded-[10px] pl-4",
               )}
             >
+              <label htmlFor={id} className="absolute inset-0 cursor-text">
+                <span className="sr-only">{placeholder}</span>
+              </label>
+
               <textarea
                 ref={resolvedInputRef}
                 id={id}
@@ -155,12 +171,16 @@ export function MatePromptInput({
                 }}
                 placeholder={placeholder}
                 className={cn(
-                  "mate-chat-scroll block max-h-36 min-w-0 flex-1 resize-none overflow-hidden bg-transparent py-1 leading-5 text-text-primary placeholder:text-text-tertiary/90 focus:outline-none",
-                  variant === "companion" ? "text-[13px]" : "text-[13.5px]",
+                  "mate-chat-scroll relative z-[1] block max-h-36 min-w-0 flex-1 resize-none overflow-hidden bg-transparent py-1 leading-5 text-text-primary focus:outline-none",
+                  isSpecular
+                    ? "text-[13.5px] placeholder:text-[rgba(156,163,175,0.56)]"
+                    : variant === "companion"
+                      ? "text-[13px] placeholder:text-text-tertiary/90"
+                      : "text-[13.5px] placeholder:text-text-tertiary/90",
                 )}
               />
 
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="pointer-events-none relative z-[1] flex shrink-0 items-center gap-2 [&>button]:pointer-events-auto">
                 <ModelEffortPicker
                   engineMode={engineMode}
                   onSelectEngineMode={selectEngineMode}
@@ -203,6 +223,17 @@ export function MatePromptInput({
               </div>
             </div>
           )
+
+          if (isSpecular) {
+            return (
+              <div className="contact-field-specular">
+                {container}
+                <SpecularFieldBorder />
+              </div>
+            )
+          }
+
+          return container
         }}
       </form.Field>
     </form>
