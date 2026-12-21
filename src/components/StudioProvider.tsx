@@ -1,25 +1,10 @@
-import {
-  useChat,
-  useRegisterWebMCPTools,
-  type UIMessage,
-  type UseChatReturn,
-} from "@tanstack/ai-react"
+import { useChat, useRegisterWebMCPTools } from "@tanstack/ai-react"
 import { useHotkey } from "@tanstack/react-hotkeys"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useRouterState } from "@tanstack/react-router"
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-import { trackEvent, type MatePromptSource } from "@/lib/analytics"
+import { trackEvent } from "@/lib/analytics"
 import { findBlogPostByQuery } from "@/lib/blog"
 import {
   DEFAULT_WEB_LLM_MODEL,
@@ -29,110 +14,56 @@ import {
   getWebLlmModelOption,
   preloadPromptApiEngine,
   preloadWebLlmEngine,
-  type EngineLoadState,
-  type OnDeviceAiState,
-  type WebLlmStatus,
 } from "@/lib/mate-ai"
-import {
-  DEFAULT_MATE_RING_DURATION_MS,
-  type MateRingSignal,
-  type MateStatusMessage,
-  type MateStatusTone,
-  type SayMateMessageOptions,
-} from "@/lib/mate-status"
+import { DEFAULT_MATE_RING_DURATION_MS } from "@/lib/mate-status"
 import { createMateTools, findProjectByQuery } from "@/lib/mate-tools"
+import { StudioContext } from "@/lib/studio-context"
 
+import type { ReactNode } from "react"
 import type { MateMood } from "@/components/mate-scene/LedFace"
+import type { MatePromptSource } from "@/lib/analytics"
+import type {
+  EngineLoadState,
+  OnDeviceAiState,
+  WebLlmStatus,
+} from "@/lib/mate-ai"
+import type {
+  MateRingSignal,
+  MateStatusMessage,
+  MateStatusTone,
+  SayMateMessageOptions,
+} from "@/lib/mate-status"
 import type { ActiveArticleContext } from "@/lib/portfolio-data"
 import type {
   AiEngineMode,
-  DeviceAiCapabilities,
   ReasoningEffort,
   WebLlmModelOptionId,
 } from "@/lib/schemas"
+import type {
+  SnowPreference,
+  StageScreenAnchor,
+  StudioContextValue,
+  StudioSceneMode,
+  StudioStatusSceneMode,
+} from "@/lib/studio-context"
 
-export type StudioSceneMode =
-  | "home"
-  | "projects"
-  | "blog"
-  | "contact"
-  | "not-found"
-  | "error"
+const SNOW_PREFERENCE_STORAGE_KEY = "josu-studio-snow-preference"
 
-export type StudioStatusSceneMode = "not-found" | "error"
-
-export interface StageScreenAnchor {
-  /** Normalized device X (`-1` left .. `+1` right). */
-  ndcX: number
-  /** Normalized device Y (`-1` bottom .. `+1` top). */
-  ndcY: number
-  /** Distance multiplier (`> 1` zooms out). */
-  distanceScale?: number
+function readStoredSnowPreference(): SnowPreference {
+  if (typeof window === "undefined") return "unset"
+  try {
+    const raw = window.localStorage.getItem(SNOW_PREFERENCE_STORAGE_KEY)
+    if (raw === "enabled" || raw === "disabled") return raw
+  } catch {}
+  return "unset"
 }
 
-interface StudioContextValue {
-  sceneMode: StudioSceneMode
-  setSceneStatusMode: (mode: StudioStatusSceneMode | null) => void
-  stageAnchorRef: RefObject<StageScreenAnchor | null>
-  setStageAnchor: (anchor: StageScreenAnchor | null) => void
-
-  chat: UseChatReturn
-  messages: ReadonlyArray<UIMessage>
-  isLoading: boolean
-  chatError: string | null
-  sendPrompt: (prompt: string, source?: MatePromptSource) => void
-  stop: () => void
-  clear: () => void
-  aiState: OnDeviceAiState
-  engineMode: AiEngineMode
-  setEngineMode: (mode: AiEngineMode) => void
-  selectEngineMode: (mode: AiEngineMode) => void
-  webLlmModel: WebLlmModelOptionId
-  selectWebLlmModel: (model: WebLlmModelOptionId) => void
-  reasoningEffort: ReasoningEffort
-  setReasoningEffort: (effort: ReasoningEffort) => void
-  reasoningEnabled: boolean
-  setReasoningEnabled: (enabled: boolean) => void
-  toggleReasoning: () => void
-  supportsReasoning: boolean
-  loadPromptApi: () => Promise<void>
-  loadWebLlm: (model?: WebLlmModelOptionId) => Promise<void>
-  capabilities?: DeviceAiCapabilities
-  isCheckingCapabilities: boolean
-  isModelInitializingGpu: boolean
-  disableCanvasMultisampling: boolean
-
-  mateMood: MateMood
-  setInputFocused: (focused: boolean) => void
-  setHasInputText: (hasText: boolean) => void
-  pulseMateMood: (mood: MateMood, durationMs?: number) => void
-
-  mateStatusMessage: MateStatusMessage | null
-  mateRingSignal: MateRingSignal | null
-  sayMateMessage: (text: string, options?: SayMateMessageOptions) => void
-  clearMateMessage: () => void
-  pulseMateRing: (status: MateStatusTone, durationMs?: number) => void
-
-  registerInputRef: (el: HTMLInputElement | HTMLTextAreaElement | null) => void
-  focusActiveInput: () => void
-
-  registerMateViewTarget: (el: HTMLElement | null) => () => void
-  isMateInView: boolean
-
-  commandOpen: boolean
-  setCommandOpen: (open: boolean) => void
-
-  activeArticle: ActiveArticleContext | null
-  setActiveArticle: (article: ActiveArticleContext | null) => void
-
-  navigateTo: (
-    to: "/" | "/projects" | "/blog" | "/contact",
-    options?: { project?: string; slug?: string },
-  ) => void
-  navigateToPath: (path: string) => void
+function writeStoredSnowPreference(preference: "enabled" | "disabled") {
+  if (typeof window === "undefined") return
+  try {
+    window.localStorage.setItem(SNOW_PREFERENCE_STORAGE_KEY, preference)
+  } catch {}
 }
-
-const StudioContext = createContext<StudioContextValue | null>(null)
 
 export function StudioProvider({ children }: { children: ReactNode }) {
   const routeSceneMode = useRouterState({
@@ -178,6 +109,9 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const sceneMode: StudioSceneMode = sceneStatusMode ?? routeSceneMode
 
   const [commandOpen, setCommandOpen] = useState(false)
+  const [snowPreference, setSnowPreferenceState] =
+    useState<SnowPreference>("unset")
+  const [snowPreferenceResolved, setSnowPreferenceResolved] = useState(false)
   const [engineMode, setEngineMode] = useState<AiEngineMode>("auto")
   const [webLlmModel, setWebLlmModel] = useState<WebLlmModelOptionId>(
     DEFAULT_WEB_LLM_MODEL,
@@ -304,6 +238,40 @@ export function StudioProvider({ children }: { children: ReactNode }) {
 
   const sceneModeRef = useRef<StudioSceneMode>(sceneMode)
   sceneModeRef.current = sceneMode
+
+  const snowPreferenceRef = useRef<SnowPreference>(snowPreference)
+  snowPreferenceRef.current = snowPreference
+
+  useEffect(() => {
+    setSnowPreferenceState(readStoredSnowPreference())
+    setSnowPreferenceResolved(true)
+  }, [])
+
+  const setSnowPreference = useCallback(
+    (
+      preference: "enabled" | "disabled",
+      source: "popup" | "command_palette" = "popup",
+    ) => {
+      snowPreferenceRef.current = preference
+      setSnowPreferenceState(preference)
+      setSnowPreferenceResolved(true)
+      writeStoredSnowPreference(preference)
+      trackEvent("snow_preference_changed", {
+        preference,
+        source,
+        route: sceneModeRef.current,
+      })
+    },
+    [],
+  )
+
+  const toggleSnow = useCallback(() => {
+    const next: "enabled" | "disabled" =
+      snowPreferenceRef.current === "disabled" ? "enabled" : "disabled"
+    setSnowPreference(next, "command_palette")
+  }, [setSnowPreference])
+
+  const snowEnabled = snowPreferenceResolved && snowPreference !== "disabled"
 
   const navigateTo = useCallback(
     (
@@ -1263,6 +1231,11 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       isCheckingCapabilities,
       isModelInitializingGpu,
       disableCanvasMultisampling,
+      snowPreference,
+      snowPreferenceResolved,
+      snowEnabled,
+      setSnowPreference,
+      toggleSnow,
       mateMood,
       setInputFocused,
       setHasInputText,
@@ -1310,6 +1283,11 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       isCheckingCapabilities,
       isModelInitializingGpu,
       disableCanvasMultisampling,
+      snowPreference,
+      snowPreferenceResolved,
+      snowEnabled,
+      setSnowPreference,
+      toggleSnow,
       mateMood,
       pulseMateMood,
       mateStatusMessage,
@@ -1331,16 +1309,4 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   return (
     <StudioContext.Provider value={value}>{children}</StudioContext.Provider>
   )
-}
-
-export function useOptionalStudio() {
-  return useContext(StudioContext)
-}
-
-export function useStudio() {
-  const ctx = useContext(StudioContext)
-  if (!ctx) {
-    throw new Error("useStudio must be used within a StudioProvider")
-  }
-  return ctx
 }

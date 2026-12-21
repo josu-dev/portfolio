@@ -1,13 +1,15 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router"
-import { useCallback, useRef } from "react"
+import { useCallback, useRef, useState } from "react"
 
 import { CommandPalette } from "@/components/CommandPalette"
 import { MateCanvas } from "@/components/mate-scene/MateCanvas"
 import { MateSelectionPopup } from "@/components/MateSelectionPopup"
+import { SnowPreferencePopup } from "@/components/SnowPreferencePopup"
 import { StudioLogo } from "@/components/StudioLogo"
+import { StudioProvider } from "@/components/StudioProvider"
 import { trackEvent } from "@/lib/analytics"
 import { MATE_DEMO_STATES, type MateDemoState } from "@/lib/mate-status"
-import { StudioProvider, useStudio } from "@/lib/studio-context"
+import { useStudio } from "@/lib/studio-context"
 import { cn } from "@/lib/utils"
 
 function StudioShellInner() {
@@ -38,12 +40,25 @@ function StudioShellInner() {
     aiState,
     capabilities,
     disableCanvasMultisampling,
+    snowPreference,
+    snowPreferenceResolved,
+    snowEnabled,
+    setSnowPreference,
     navigateTo,
     navigateToPath,
   } = useStudio()
 
   const demoQueueRef = useRef<Array<MateDemoState>>([])
   const lastDemoIdRef = useRef<string | null>(null)
+  const [snowPopupForcedOpen, setSnowPopupForcedOpen] = useState(false)
+
+  const handleOpenSnowPreference = useCallback(() => {
+    setSnowPopupForcedOpen(true)
+  }, [])
+
+  const handleDismissSnowPopup = useCallback(() => {
+    setSnowPopupForcedOpen(false)
+  }, [])
 
   const handleTriggerRandomMateState = useCallback(() => {
     if (demoQueueRef.current.length === 0) {
@@ -89,6 +104,7 @@ function StudioShellInner() {
         sceneMode={sceneMode}
         stageAnchorRef={stageAnchorRef}
         disableMultisampling={disableCanvasMultisampling}
+        snowEnabled={snowEnabled}
         onMateInteract={handleMateInteract}
       />
 
@@ -149,7 +165,7 @@ function StudioShellInner() {
         </Link>
       </nav>
 
-      <div className="relative z-10 min-h-dvh w-full">
+      <div className="pointer-events-none relative z-10 min-h-dvh w-full">
         <Outlet />
       </div>
 
@@ -161,6 +177,14 @@ function StudioShellInner() {
           pulseMateMood("speaking", 2000)
           sendPrompt(prompt, "selection_popup")
         }}
+      />
+
+      <SnowPreferencePopup
+        snowPreference={snowPreference}
+        snowPreferenceResolved={snowPreferenceResolved}
+        forceOpen={snowPopupForcedOpen}
+        onDismiss={handleDismissSnowPopup}
+        onSelectPreference={setSnowPreference}
       />
 
       <CommandPalette
@@ -182,6 +206,8 @@ function StudioShellInner() {
         onNavigate={navigateTo}
         onNavigatePath={navigateToPath}
         onTriggerRandomMateState={handleTriggerRandomMateState}
+        snowEnabled={snowEnabled}
+        onOpenSnowPreference={handleOpenSnowPreference}
       />
     </div>
   )

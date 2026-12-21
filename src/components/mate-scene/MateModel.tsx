@@ -19,11 +19,13 @@ import {
 } from "./textures"
 
 import type { StudioSceneMode } from "@/lib/studio-context"
+import type { CameraOrbitControlState } from "./StudioStage"
 
 interface MateModelProps {
   mood: MateMood
   sceneMode: StudioSceneMode
   transitionPulseRef?: RefObject<number>
+  orbitControlRef?: RefObject<CameraOrbitControlState>
   onInteract?: () => void
 }
 
@@ -225,10 +227,10 @@ export function MateModel({
   mood,
   sceneMode,
   transitionPulseRef,
+  orbitControlRef,
   onInteract,
 }: MateModelProps) {
   const rootRef = useRef<THREE.Group>(null)
-  const hoverRef = useRef(false)
 
   const geometries = useMemo(
     () => ({
@@ -270,8 +272,13 @@ export function MateModel({
     const dt = Math.min(delta, 0.05)
     const t = state.clock.getElapsedTime()
 
-    const pointerX = THREE.MathUtils.clamp(state.pointer.x, -1, 1)
-    const pointerY = THREE.MathUtils.clamp(state.pointer.y, -1, 1)
+    const isOrbiting = orbitControlRef?.current.isDragging ?? false
+    const pointerX = isOrbiting
+      ? 0
+      : THREE.MathUtils.clamp(state.pointer.x, -1, 1)
+    const pointerY = isOrbiting
+      ? 0
+      : THREE.MathUtils.clamp(state.pointer.y, -1, 1)
 
     const excitement =
       mood === "speaking" ? 1.4 : mood === "listening" ? 1.15 : 1.0
@@ -299,8 +306,6 @@ export function MateModel({
           ? Math.sin(t * 1.8) * 0.028
           : Math.sin(t * 0.75) * 0.01)
 
-    const hoverScale = hoverRef.current ? 1.016 : 1.0
-
     group.position.y = THREE.MathUtils.lerp(group.position.y, breathY, dt * 4.5)
     group.rotation.y = THREE.MathUtils.lerp(
       group.rotation.y,
@@ -317,9 +322,6 @@ export function MateModel({
       targetRotZ,
       dt * 4.2,
     )
-    group.scale.setScalar(
-      THREE.MathUtils.lerp(group.scale.x, hoverScale, dt * 5),
-    )
   })
 
   return (
@@ -327,15 +329,16 @@ export function MateModel({
       ref={rootRef}
       onClick={(e) => {
         e.stopPropagation()
+        if (orbitControlRef?.current.suppressNextClick) {
+          orbitControlRef.current.suppressNextClick = false
+          return
+        }
         onInteract?.()
       }}
-      onPointerOver={() => {
-        hoverRef.current = true
-        document.body.style.cursor = "pointer"
-      }}
-      onPointerOut={() => {
-        hoverRef.current = false
-        document.body.style.cursor = "auto"
+      onPointerDown={(e) => {
+        if (e.nativeEvent.pointerType === "mouse") return
+        e.stopPropagation()
+        orbitControlRef?.current.beginDrag?.(e.nativeEvent)
       }}
     >
       <mesh geometry={geometries.gourd} castShadow receiveShadow>

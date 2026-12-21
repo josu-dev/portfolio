@@ -9,6 +9,7 @@ import {
   Mail,
   RotateCcw,
   Shuffle,
+  Snowflake,
   Sparkles,
   Terminal,
   Zap,
@@ -57,6 +58,8 @@ interface CommandPaletteProps {
   onNavigate: (to: "/" | "/projects" | "/blog" | "/contact") => void
   onNavigatePath: (path: string) => void
   onTriggerRandomMateState: () => void
+  snowEnabled: boolean
+  onOpenSnowPreference: () => void
 }
 
 export function CommandPalette({
@@ -78,6 +81,8 @@ export function CommandPalette({
   onNavigate,
   onNavigatePath,
   onTriggerRandomMateState,
+  snowEnabled,
+  onOpenSnowPreference,
 }: CommandPaletteProps) {
   const runAndClose = (action: string, fn: () => void) => {
     trackEvent("command_palette_action", {
@@ -291,6 +296,25 @@ export function CommandPalette({
             >
               <RotateCcw className="text-text-secondary" />
               <span>Reiniciar conversación</span>
+            </CommandItem>
+            <CommandItem
+              keywords={[
+                "nieve",
+                "snow",
+                "clima",
+                "weather",
+                "efecto",
+                "effect",
+                "preferencia",
+                "preference",
+              ]}
+              onSelect={() =>
+                runAndClose("open_snow_preference", onOpenSnowPreference)
+              }
+            >
+              <Snowflake className="text-text-secondary" />
+              <span>Preferencia del efecto de nieve</span>
+              <CommandShortcut>{snowEnabled ? "ON" : "OFF"}</CommandShortcut>
             </CommandItem>
             {RESUME_FILES.map((resume) => (
               <CommandItem

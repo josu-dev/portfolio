@@ -84,7 +84,7 @@
     "react/button-has-type": "warn",
     "react/iframe-missing-sandbox": "warn",
     "react/only-export-components": [
-      "warn",
+      "error",
       {
         "allowConstantExport": true
       }
@@ -117,11 +117,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "src/routes/**/*.{ts,tsx}",
-        "src/integrations/**/*.{ts,tsx}",
-        "src/lib/**/*.{ts,tsx}"
-      ],
+      "files": ["src/routes/**/*.{ts,tsx}"],
       "rules": {
         "react/only-export-components": "off"
       }

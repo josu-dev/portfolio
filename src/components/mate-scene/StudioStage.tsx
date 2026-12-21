@@ -13,6 +13,7 @@ import {
 } from "@/lib/mate-status"
 
 import { MateModel } from "./MateModel"
+import { SnowBackdrop } from "./SnowBackdrop"
 
 import type { RefObject } from "react"
 import type { StageScreenAnchor, StudioSceneMode } from "@/lib/studio-context"
@@ -24,6 +25,7 @@ interface StudioStageProps {
   sceneMode: StudioSceneMode
   stageAnchorRef: RefObject<StageScreenAnchor | null>
   disableMultisampling?: boolean
+  snowEnabled?: boolean
   onMateInteract?: () => void
 }
 
@@ -84,6 +86,39 @@ const PROJECTS_CAMERA_TARGET = new THREE.Vector3(0, 0.9, 0)
 
 const TRANSITION_DURATION_S = 1.05
 const RIGHT_AXIS = new THREE.Vector3(1, 0, 0)
+const WORLD_UP = new THREE.Vector3(0, 1, 0)
+const TWO_PI = Math.PI * 2
+const ORBIT_DRAG_THRESHOLD_PX = 5
+const ORBIT_AZIMUTH_SENSITIVITY = 0.0085
+const ORBIT_POLAR_SENSITIVITY = 0.0068
+const MIN_ORBIT_PHI = 0.22
+const MAX_ORBIT_PHI = 1.46
+const MAX_RELEASE_AZIMUTH_VEL = 10
+const MAX_RELEASE_POLAR_VEL = 6
+const ORBIT_VELOCITY_STALE_MS = 90
+const ORBIT_AZIMUTH_SPRING_K = 20
+const ORBIT_AZIMUTH_SPRING_C = 2 * Math.sqrt(ORBIT_AZIMUTH_SPRING_K)
+const ORBIT_POLAR_SPRING_K = 24
+const ORBIT_POLAR_SPRING_C = 2 * Math.sqrt(ORBIT_POLAR_SPRING_K)
+
+export interface CameraOrbitControlState {
+  isDragging: boolean
+  suppressNextClick: boolean
+  beginDrag: ((event: PointerEvent) => void) | null
+}
+
+function getSceneOrbitPivot(
+  sceneMode: StudioSceneMode,
+  outPivot: THREE.Vector3,
+) {
+  if (sceneMode === "home") {
+    outPivot.copy(FRAMING_PIVOT)
+  } else if (sceneMode === "projects") {
+    outPivot.copy(PROJECTS_CAMERA_TARGET)
+  } else {
+    outPivot.copy(CONTACT_CAMERA_TARGET)
+  }
+}
 
 function easeInOutQuart(t: number): number {
   return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2
@@ -178,12 +213,15 @@ function CameraRig({
   sceneMode,
   stageAnchorRef,
   transitionPulseRef,
+  orbitControlRef,
 }: {
   sceneMode: StudioSceneMode
   stageAnchorRef: RefObject<StageScreenAnchor | null>
   transitionPulseRef: RefObject<number>
+  orbitControlRef: RefObject<CameraOrbitControlState>
 }) {
   const camera = useThree((s) => s.camera)
+  const gl = useThree((s) => s.gl)
   const size = useThree((s) => s.size)
 
   const initializedRef = useRef(false)
@@ -191,14 +229,44 @@ function CameraRig({
 
   const currentPosRef = useRef(HOME_CAMERA_POSITION.clone())
   const currentTargetRef = useRef(HOME_CAMERA_TARGET.clone())
+  const currentPivotRef = useRef(FRAMING_PIVOT.clone())
   const startPosRef = useRef(HOME_CAMERA_POSITION.clone())
   const startTargetRef = useRef(HOME_CAMERA_TARGET.clone())
+  const startPivotRef = useRef(FRAMING_PIVOT.clone())
   const goalPosRef = useRef(HOME_CAMERA_POSITION.clone())
   const goalTargetRef = useRef(HOME_CAMERA_TARGET.clone())
+  const goalPivotRef = useRef(FRAMING_PIVOT.clone())
+  const finalPosRef = useRef(HOME_CAMERA_POSITION.clone())
+  const finalTargetRef = useRef(HOME_CAMERA_TARGET.clone())
 
   const scratchOffsetRef = useRef(new THREE.Vector3())
   const scratchForwardRef = useRef(new THREE.Vector3())
   const scratchUpRef = useRef(new THREE.Vector3())
+  const scratchBaseRightRef = useRef(new THREE.Vector3())
+  const scratchBaseUpRef = useRef(new THREE.Vector3())
+  const scratchFramingRef = useRef(new THREE.Vector3())
+  const scratchOrbOffsetRef = useRef(new THREE.Vector3())
+  const scratchOrbForwardRef = useRef(new THREE.Vector3())
+  const scratchOrbRightRef = useRef(new THREE.Vector3())
+  const scratchOrbUpRef = useRef(new THREE.Vector3())
+  const scratchSphericalRef = useRef(new THREE.Spherical())
+  const basePhiRef = useRef(1.27)
+
+  const orbitRef = useRef({
+    active: false,
+    pointerId: null as number | null,
+    lastX: 0,
+    lastY: 0,
+    lastMoveTime: 0,
+    totalDistance: 0,
+    azimuth: 0,
+    targetAzimuth: 0,
+    restAzimuth: 0,
+    azimuthVelocity: 0,
+    polarDelta: 0,
+    targetPolarDelta: 0,
+    polarVelocity: 0,
+  })
 
   const transitionRef = useRef({
     active: false,
@@ -207,11 +275,185 @@ function CameraRig({
   })
 
   useEffect(() => {
+    const domElement = gl.domElement
+    const orbitControl = orbitControlRef.current
+
+    const beginDrag = (event: PointerEvent) => {
+      const orbit = orbitRef.current
+      if (orbit.active) return
+
+      orbit.active = true
+      orbit.pointerId = event.pointerId
+      orbit.lastX = event.clientX
+      orbit.lastY = event.clientY
+      orbit.lastMoveTime = performance.now()
+      orbit.totalDistance = 0
+      orbit.targetAzimuth = orbit.azimuth
+      orbit.targetPolarDelta = orbit.polarDelta
+      orbit.azimuthVelocity = 0
+      orbit.polarVelocity = 0
+
+      orbitControl.isDragging = true
+      orbitControl.suppressNextClick = false
+
+      document.body.style.userSelect = "none"
+
+      try {
+        domElement.setPointerCapture(event.pointerId)
+      } catch {}
+    }
+
+    const endDrag = () => {
+      const orbit = orbitRef.current
+      if (!orbit.active) return
+
+      const capturedId = orbit.pointerId
+      orbit.active = false
+      orbit.pointerId = null
+      orbitControl.isDragging = false
+
+      if (capturedId !== null) {
+        try {
+          if (domElement.hasPointerCapture(capturedId)) {
+            domElement.releasePointerCapture(capturedId)
+          }
+        } catch {}
+      }
+
+      document.body.style.userSelect = ""
+      document.body.style.cursor = ""
+
+      const stale =
+        performance.now() - orbit.lastMoveTime > ORBIT_VELOCITY_STALE_MS
+      if (stale) {
+        orbit.azimuthVelocity = 0
+        orbit.polarVelocity = 0
+      } else {
+        orbit.azimuthVelocity = THREE.MathUtils.clamp(
+          orbit.azimuthVelocity,
+          -MAX_RELEASE_AZIMUTH_VEL,
+          MAX_RELEASE_AZIMUTH_VEL,
+        )
+        orbit.polarVelocity = THREE.MathUtils.clamp(
+          orbit.polarVelocity,
+          -MAX_RELEASE_POLAR_VEL,
+          MAX_RELEASE_POLAR_VEL,
+        )
+      }
+
+      const projectedAzimuth = orbit.azimuth + orbit.azimuthVelocity * 0.24
+      orbit.restAzimuth = Math.round(projectedAzimuth / TWO_PI) * TWO_PI
+      orbit.targetAzimuth = orbit.restAzimuth
+      orbit.targetPolarDelta = 0
+    }
+
+    const handleCanvasPointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return
+      beginDrag(event)
+    }
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const orbit = orbitRef.current
+      if (!orbit.active || event.pointerId !== orbit.pointerId) return
+
+      const dx = event.clientX - orbit.lastX
+      const dy = event.clientY - orbit.lastY
+      orbit.lastX = event.clientX
+      orbit.lastY = event.clientY
+
+      const stepDist = Math.hypot(dx, dy)
+      if (stepDist === 0) return
+
+      orbit.totalDistance += stepDist
+      if (orbit.totalDistance >= ORBIT_DRAG_THRESHOLD_PX) {
+        orbitControl.suppressNextClick = true
+        document.body.style.cursor = "grabbing"
+      }
+
+      const now = performance.now()
+      const dtMove = Math.max(0.008, (now - orbit.lastMoveTime) / 1000)
+      orbit.lastMoveTime = now
+
+      const dAzimuth = -dx * ORBIT_AZIMUTH_SENSITIVITY
+      const dPolar = -dy * ORBIT_POLAR_SENSITIVITY
+
+      const minPolarDelta = MIN_ORBIT_PHI - basePhiRef.current
+      const maxPolarDelta = MAX_ORBIT_PHI - basePhiRef.current
+
+      orbit.targetAzimuth += dAzimuth
+      orbit.targetPolarDelta = THREE.MathUtils.clamp(
+        orbit.targetPolarDelta + dPolar,
+        minPolarDelta,
+        maxPolarDelta,
+      )
+
+      const instAzVel = THREE.MathUtils.clamp(
+        dAzimuth / dtMove,
+        -MAX_RELEASE_AZIMUTH_VEL,
+        MAX_RELEASE_AZIMUTH_VEL,
+      )
+      const instPolVel = THREE.MathUtils.clamp(
+        dPolar / dtMove,
+        -MAX_RELEASE_POLAR_VEL,
+        MAX_RELEASE_POLAR_VEL,
+      )
+      orbit.azimuthVelocity = THREE.MathUtils.lerp(
+        orbit.azimuthVelocity,
+        instAzVel,
+        0.45,
+      )
+      orbit.polarVelocity = THREE.MathUtils.lerp(
+        orbit.polarVelocity,
+        instPolVel,
+        0.45,
+      )
+    }
+
+    const handlePointerEnd = (event: PointerEvent) => {
+      if (
+        orbitRef.current.active &&
+        event.pointerId === orbitRef.current.pointerId
+      ) {
+        endDrag()
+      }
+    }
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (orbitRef.current.active && event.cancelable) {
+        event.preventDefault()
+      }
+    }
+
+    orbitControl.beginDrag = beginDrag
+
+    domElement.addEventListener("pointerdown", handleCanvasPointerDown)
+    window.addEventListener("pointermove", handlePointerMove)
+    window.addEventListener("pointerup", handlePointerEnd)
+    window.addEventListener("pointercancel", handlePointerEnd)
+    window.addEventListener("blur", endDrag)
+    window.addEventListener("touchmove", handleTouchMove, { passive: false })
+
+    return () => {
+      endDrag()
+      orbitControl.beginDrag = null
+      document.body.style.cursor = ""
+      document.body.style.userSelect = ""
+      domElement.removeEventListener("pointerdown", handleCanvasPointerDown)
+      window.removeEventListener("pointermove", handlePointerMove)
+      window.removeEventListener("pointerup", handlePointerEnd)
+      window.removeEventListener("pointercancel", handlePointerEnd)
+      window.removeEventListener("blur", endDrag)
+      window.removeEventListener("touchmove", handleTouchMove)
+    }
+  }, [gl, orbitControlRef])
+
+  useEffect(() => {
     if (!initializedRef.current) return
     if (prevModeRef.current === sceneMode) return
 
     startPosRef.current.copy(currentPosRef.current)
     startTargetRef.current.copy(currentTargetRef.current)
+    startPivotRef.current.copy(currentPivotRef.current)
     transitionRef.current = {
       active: true,
       progress: 0,
@@ -236,10 +478,12 @@ function CameraRig({
       scratchForwardRef.current,
       scratchUpRef.current,
     )
+    getSceneOrbitPivot(sceneMode, goalPivotRef.current)
 
     if (!initializedRef.current) {
       currentPosRef.current.copy(goalPosRef.current)
       currentTargetRef.current.copy(goalTargetRef.current)
+      currentPivotRef.current.copy(goalPivotRef.current)
       camera.position.copy(currentPosRef.current)
       camera.lookAt(currentTargetRef.current)
       camera.updateProjectionMatrix()
@@ -268,6 +512,11 @@ function CameraRig({
         goalTargetRef.current,
         eased,
       )
+      currentPivotRef.current.lerpVectors(
+        startPivotRef.current,
+        goalPivotRef.current,
+        eased,
+      )
 
       transitionPulseRef.current = arc
 
@@ -279,6 +528,7 @@ function CameraRig({
       const damp = 1 - Math.exp(-9.5 * dt)
       currentPosRef.current.lerp(goalPosRef.current, damp)
       currentTargetRef.current.lerp(goalTargetRef.current, damp)
+      currentPivotRef.current.lerp(goalPivotRef.current, damp)
       transitionPulseRef.current = THREE.MathUtils.lerp(
         transitionPulseRef.current,
         0,
@@ -286,8 +536,104 @@ function CameraRig({
       )
     }
 
-    camera.position.copy(currentPosRef.current)
-    camera.lookAt(currentTargetRef.current)
+    const orbit = orbitRef.current
+    if (orbit.active) {
+      const follow = 1 - Math.exp(-dt * 18)
+      orbit.azimuth = THREE.MathUtils.lerp(
+        orbit.azimuth,
+        orbit.targetAzimuth,
+        follow,
+      )
+      orbit.polarDelta = THREE.MathUtils.lerp(
+        orbit.polarDelta,
+        orbit.targetPolarDelta,
+        follow,
+      )
+    } else {
+      const azDisp = orbit.restAzimuth - orbit.azimuth
+      const azSettled =
+        Math.abs(azDisp) < 0.0005 && Math.abs(orbit.azimuthVelocity) < 0.001
+      if (azSettled) {
+        orbit.azimuth = 0
+        orbit.targetAzimuth = 0
+        orbit.restAzimuth = 0
+        orbit.azimuthVelocity = 0
+      } else {
+        const azAcc =
+          azDisp * ORBIT_AZIMUTH_SPRING_K -
+          orbit.azimuthVelocity * ORBIT_AZIMUTH_SPRING_C
+        orbit.azimuthVelocity += azAcc * dt
+        orbit.azimuth += orbit.azimuthVelocity * dt
+      }
+
+      const polDisp = -orbit.polarDelta
+      const polSettled =
+        Math.abs(polDisp) < 0.0005 && Math.abs(orbit.polarVelocity) < 0.001
+      if (polSettled) {
+        orbit.polarDelta = 0
+        orbit.targetPolarDelta = 0
+        orbit.polarVelocity = 0
+      } else {
+        const polAcc =
+          polDisp * ORBIT_POLAR_SPRING_K -
+          orbit.polarVelocity * ORBIT_POLAR_SPRING_C
+        orbit.polarVelocity += polAcc * dt
+        orbit.polarDelta += orbit.polarVelocity * dt
+      }
+    }
+
+    const baseV = scratchOffsetRef.current
+      .copy(currentPosRef.current)
+      .sub(currentTargetRef.current)
+    const sph = scratchSphericalRef.current.setFromVector3(baseV)
+    basePhiRef.current = sph.phi
+
+    if (Math.abs(orbit.azimuth) < 1e-6 && Math.abs(orbit.polarDelta) < 1e-6) {
+      camera.position.copy(currentPosRef.current)
+      camera.lookAt(currentTargetRef.current)
+      return
+    }
+
+    const baseFwd = scratchForwardRef.current.copy(baseV).negate().normalize()
+    const baseRight = scratchBaseRightRef.current
+      .crossVectors(baseFwd, WORLD_UP)
+      .normalize()
+    const baseUp = scratchBaseUpRef.current
+      .crossVectors(baseRight, baseFwd)
+      .normalize()
+
+    const framing = scratchFramingRef.current
+      .copy(currentTargetRef.current)
+      .sub(currentPivotRef.current)
+    const fRight = framing.dot(baseRight)
+    const fUp = framing.dot(baseUp)
+    const fFwd = framing.dot(baseFwd)
+
+    sph.theta += orbit.azimuth
+    sph.phi = THREE.MathUtils.clamp(
+      sph.phi + orbit.polarDelta,
+      MIN_ORBIT_PHI,
+      MAX_ORBIT_PHI,
+    )
+    const orbV = scratchOrbOffsetRef.current.setFromSpherical(sph)
+
+    const orbFwd = scratchOrbForwardRef.current.copy(orbV).negate().normalize()
+    const orbRight = scratchOrbRightRef.current
+      .crossVectors(orbFwd, WORLD_UP)
+      .normalize()
+    const orbUp = scratchOrbUpRef.current
+      .crossVectors(orbRight, orbFwd)
+      .normalize()
+
+    finalTargetRef.current
+      .copy(currentPivotRef.current)
+      .addScaledVector(orbRight, fRight)
+      .addScaledVector(orbUp, fUp)
+      .addScaledVector(orbFwd, fFwd)
+    finalPosRef.current.copy(finalTargetRef.current).add(orbV)
+
+    camera.position.copy(finalPosRef.current)
+    camera.lookAt(finalTargetRef.current)
   })
 
   return null
@@ -904,6 +1250,7 @@ export function StudioStage({
   sceneMode,
   stageAnchorRef,
   disableMultisampling = false,
+  snowEnabled = true,
   onMateInteract,
 }: StudioStageProps) {
   const glowRef = useRef(1)
@@ -912,6 +1259,11 @@ export function StudioStage({
   )
   const ringActiveRef = useRef(0)
   const transitionPulseRef = useRef(0)
+  const orbitControlRef = useRef<CameraOrbitControlState>({
+    isDragging: false,
+    suppressNextClick: false,
+    beginDrag: null,
+  })
 
   return (
     <>
@@ -920,6 +1272,7 @@ export function StudioStage({
         sceneMode={sceneMode}
         stageAnchorRef={stageAnchorRef}
         transitionPulseRef={transitionPulseRef}
+        orbitControlRef={orbitControlRef}
       />
 
       <Environment resolution={256} frames={1}>
@@ -1006,11 +1359,13 @@ export function StudioStage({
         ringColorRef={ringColorRef}
         ringActiveRef={ringActiveRef}
       />
+      {snowEnabled ? <SnowBackdrop /> : null}
 
       <MateModel
         mood={mood}
         sceneMode={sceneMode}
         transitionPulseRef={transitionPulseRef}
+        orbitControlRef={orbitControlRef}
         onInteract={onMateInteract}
       />
       <LuminousBaseRing

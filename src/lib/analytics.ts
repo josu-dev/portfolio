@@ -110,6 +110,11 @@ export interface AnalyticsEventMap {
   contact_form_submitted: {
     status: "success" | "invalid" | "error"
   }
+  snow_preference_changed: {
+    preference: "enabled" | "disabled"
+    source: "popup" | "command_palette"
+    route: string
+  }
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap

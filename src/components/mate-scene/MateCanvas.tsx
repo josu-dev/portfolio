@@ -17,6 +17,7 @@ interface StudioCanvasClientProps {
   sceneMode: StudioSceneMode
   stageAnchorRef: RefObject<StageScreenAnchor | null>
   disableMultisampling?: boolean
+  snowEnabled?: boolean
   onMateInteract?: () => void
 }
 
@@ -31,6 +32,7 @@ interface MateCanvasProps {
   sceneMode: StudioSceneMode
   stageAnchorRef: RefObject<StageScreenAnchor | null>
   disableMultisampling?: boolean
+  snowEnabled?: boolean
   onMateInteract?: () => void
 }
 
@@ -40,6 +42,7 @@ export function MateCanvas({
   sceneMode,
   stageAnchorRef,
   disableMultisampling = false,
+  snowEnabled = true,
   onMateInteract,
 }: MateCanvasProps) {
   const [mounted, setMounted] = useState(false)
@@ -92,6 +95,7 @@ export function MateCanvas({
             sceneMode={sceneMode}
             stageAnchorRef={stageAnchorRef}
             disableMultisampling={disableMultisampling}
+            snowEnabled={snowEnabled}
             onMateInteract={onMateInteract}
           />
         </Suspense>

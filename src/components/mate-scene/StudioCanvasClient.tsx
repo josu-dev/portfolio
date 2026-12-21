@@ -14,6 +14,7 @@ interface StudioCanvasClientProps {
   sceneMode: StudioSceneMode
   stageAnchorRef: RefObject<StageScreenAnchor | null>
   disableMultisampling?: boolean
+  snowEnabled?: boolean
   onMateInteract?: () => void
 }
 
@@ -23,6 +24,7 @@ export default function StudioCanvasClient({
   sceneMode,
   stageAnchorRef,
   disableMultisampling = false,
+  snowEnabled = true,
   onMateInteract,
 }: StudioCanvasClientProps) {
   return (
@@ -45,6 +47,7 @@ export default function StudioCanvasClient({
           sceneMode={sceneMode}
           stageAnchorRef={stageAnchorRef}
           disableMultisampling={disableMultisampling}
+          snowEnabled={snowEnabled}
           onMateInteract={onMateInteract}
         />
       </Suspense>
