@@ -35,8 +35,10 @@ import {
 } from "react"
 import { createPortal } from "react-dom"
 
+import { GitHubIcon } from "@/components/icons"
 import { ProjectReadmeMarkdown } from "@/components/ProjectReadmeMarkdown"
 import { trackEvent } from "@/lib/analytics"
+import { projectFaviconQueryOptions } from "@/lib/project-favicon"
 import { projectReadmeQueryOptions } from "@/lib/project-readme"
 import {
   formatRepoSize,
@@ -178,19 +180,6 @@ function getCircularOffset(
   return delta
 }
 
-function GitHubMiniIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-    </svg>
-  )
-}
-
 function ExpandPreviewOverlay({
   label,
   isExpanded,
@@ -237,12 +226,44 @@ function ExpandPreviewOverlay({
   )
 }
 
+function ProjectWindowFavicon({
+  project,
+  websiteUrl,
+}: {
+  project: ProjectRepository
+  websiteUrl: string
+}) {
+  const { data: faviconUrl } = useQuery(
+    projectFaviconQueryOptions(project, websiteUrl, true),
+  )
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+
+  if (!faviconUrl || failedSrc === faviconUrl) {
+    return <Globe className="size-3.5 shrink-0 text-text-secondary/80" />
+  }
+
+  return (
+    <img
+      src={faviconUrl}
+      alt=""
+      aria-hidden="true"
+      width={14}
+      height={14}
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setFailedSrc(faviconUrl)}
+      className="size-3.5 shrink-0 rounded-xs object-contain"
+    />
+  )
+}
+
 function WebsiteThumbnailPreview({
   project,
   websiteUrl,
   isActive,
   isExpanded,
   shouldLoadFrame,
+  preloadFavicon,
   onExpand,
 }: {
   project: ProjectRepository
@@ -250,12 +271,20 @@ function WebsiteThumbnailPreview({
   isActive: boolean
   isExpanded: boolean
   shouldLoadFrame: boolean
+  preloadFavicon: boolean
   onExpand: (
     iframe: HTMLIFrameElement,
     returnToCard: () => void,
     rect: DOMRect,
   ) => void
 }) {
+  useQuery(
+    projectFaviconQueryOptions(
+      project,
+      websiteUrl,
+      preloadFavicon && (shouldLoadFrame || isActive || isExpanded),
+    ),
+  )
   const frameBoxRef = useRef<HTMLDivElement | null>(null)
   const iframeHostRef = useRef<HTMLDivElement | null>(null)
   const iframeRef = useRef<HTMLIFrameElement | null>(null)
@@ -839,10 +868,14 @@ function ExpandedPreviewModal({
             className="os-native-titlebar relative flex h-10 shrink-0 items-center justify-between gap-2 pl-3.5 select-none"
           >
             <div className="flex min-w-0 items-center gap-2">
-              {isReadmeMode ? (
+              {preview.mode === "readme" ? (
                 <BookOpen className="size-3.5 shrink-0 text-text-secondary/80" />
               ) : (
-                <Globe className="size-3.5 shrink-0 text-text-secondary/80" />
+                <ProjectWindowFavicon
+                  key={preview.project.id}
+                  project={preview.project}
+                  websiteUrl={preview.url}
+                />
               )}
               <span className="truncate text-[12px] font-medium text-text-primary/90">
                 {displayTitle}
@@ -1013,7 +1046,7 @@ function ExpandedPreviewModal({
                     rel="noreferrer"
                     className="project-action-btn inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[11.5px] font-medium text-text-secondary hover:text-text-primary"
                   >
-                    <GitHubMiniIcon className="size-3" />
+                    <GitHubIcon className="size-3" />
                     <span>GitHub</span>
                   </a>
                 </div>
@@ -1053,7 +1086,7 @@ function ExpandedPreviewModal({
                       rel="noreferrer"
                       className="project-action-btn inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[12px] font-medium text-text-secondary hover:text-text-primary"
                     >
-                      <GitHubMiniIcon className="size-3.5" />
+                      <GitHubIcon className="size-3.5" />
                       <span>Ver en GitHub</span>
                     </a>
                   </div>
@@ -1084,6 +1117,7 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
   isActive,
   isExpanded,
   shouldLoadFrame,
+  preloadFavicon,
   onSelectIndex,
   onExpandWebsite,
   onExpandReadme,
@@ -1093,6 +1127,7 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
   isActive: boolean
   isExpanded: boolean
   shouldLoadFrame: boolean
+  preloadFavicon: boolean
   onSelectIndex: (index: number) => void
   onExpandWebsite: (
     project: ProjectRepository,
@@ -1166,7 +1201,7 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
             </span>
           </div>
 
-          <p className="mt-1.5 line-clamp-2 min-h-9.5 text-[12.5px] leading-[1.5] text-text-secondary sm:text-[13px]">
+          <p className="mt-1.5 line-clamp-2 min-h-9.5 text-[12.5px] leading-normal text-text-secondary sm:text-[13px]">
             {description}
           </p>
         </div>
@@ -1190,6 +1225,7 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
               isActive={isActive}
               isExpanded={isExpanded}
               shouldLoadFrame={shouldLoadFrame}
+              preloadFavicon={preloadFavicon}
               onExpand={(iframe, returnToCard, rect) =>
                 onExpandWebsite(
                   project,
@@ -1255,7 +1291,7 @@ const ProjectCarouselCard = memo(function ProjectCarouselCard({
               }}
               className="project-action-btn inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[12px] font-medium text-text-secondary hover:text-text-primary"
             >
-              <GitHubMiniIcon className="size-3.5" />
+              <GitHubIcon className="size-3.5" />
               <span>GitHub</span>
             </a>
           </div>
@@ -1673,7 +1709,7 @@ export function ProjectsCarousel({
         onPointerCancel={finishDrag}
         onWheel={handleWheel}
         className={cn(
-          "relative flex h-[435px] w-full touch-pan-y items-center justify-center overflow-visible select-none sm:h-[465px]",
+          "relative flex h-108.75 w-full touch-pan-y items-center justify-center overflow-visible select-none sm:h-116.25",
           isDragging ? "cursor-grabbing" : "cursor-grab",
         )}
         aria-roledescription="carousel"
@@ -1732,6 +1768,7 @@ export function ProjectsCarousel({
                     isActive={isActive}
                     isExpanded={isExpanded}
                     shouldLoadFrame={shouldLoadFrame}
+                    preloadFavicon={nativeOs === "windows"}
                     onSelectIndex={handleCardSelect}
                     onExpandWebsite={handleExpandWebsite}
                     onExpandReadme={handleExpandReadme}
