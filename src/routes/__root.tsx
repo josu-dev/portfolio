@@ -10,6 +10,15 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { StudioShell } from "@/components/StudioShell"
 import { NotFoundPage, StudioErrorPage } from "@/components/StudioStatusPage"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import {
+  SITE_OG_IMAGE_ALT,
+  SITE_OG_IMAGE_URL,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_THEME_COLOR,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/constants"
 import { AnalyticsProvider } from "@/integrations/posthog/provider"
 import { tanStackQueryDevtools } from "@/integrations/tanstack-query/devtools"
 
@@ -32,20 +41,83 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "Josu · Studio & El Mate de Josu",
+        title: SITE_TITLE,
       },
       {
         name: "description",
-        content:
-          "Minimalist studio portfolio powered by an on-device 3D AI companion — El Mate de Josu.",
+        content: SITE_DESCRIPTION,
       },
       {
         name: "theme-color",
-        content: "#08090b",
+        content: SITE_THEME_COLOR,
       },
       {
         name: "apple-mobile-web-app-title",
-        content: "Josu",
+        content: SITE_NAME,
+      },
+      {
+        property: "og:type",
+        content: "website",
+      },
+      {
+        property: "og:site_name",
+        content: SITE_NAME,
+      },
+      {
+        property: "og:url",
+        content: SITE_URL,
+      },
+      {
+        property: "og:title",
+        content: SITE_TITLE,
+      },
+      {
+        property: "og:description",
+        content: SITE_DESCRIPTION,
+      },
+      {
+        property: "og:image",
+        content: SITE_OG_IMAGE_URL,
+      },
+      {
+        property: "og:image:secure_url",
+        content: SITE_OG_IMAGE_URL,
+      },
+      {
+        property: "og:image:type",
+        content: "image/jpeg",
+      },
+      {
+        property: "og:image:width",
+        content: "1200",
+      },
+      {
+        property: "og:image:height",
+        content: "630",
+      },
+      {
+        property: "og:image:alt",
+        content: SITE_OG_IMAGE_ALT,
+      },
+      {
+        name: "twitter:card",
+        content: "summary_large_image",
+      },
+      {
+        name: "twitter:title",
+        content: SITE_TITLE,
+      },
+      {
+        name: "twitter:description",
+        content: SITE_DESCRIPTION,
+      },
+      {
+        name: "twitter:image",
+        content: SITE_OG_IMAGE_URL,
+      },
+      {
+        name: "twitter:image:alt",
+        content: SITE_OG_IMAGE_ALT,
       },
     ],
     links: [

@@ -9,6 +9,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 
+import { SITE_URL } from "./src/constants.ts"
 import { isPublishedBlogFrontmatter } from "./src/lib/blog-dates.ts"
 import { parseBlogFilename } from "./src/lib/blog-filename.ts"
 
@@ -75,7 +76,7 @@ const config = defineConfig({
       },
       sitemap: {
         enabled: true,
-        host: "https://josu.com.ar",
+        host: SITE_URL,
       },
     }),
     viteReact(),

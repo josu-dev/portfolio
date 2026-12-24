@@ -1,3 +1,12 @@
+import {
+  CONTACT_EMAIL,
+  CONTACT_MAILTO,
+  GITHUB_HANDLE,
+  GITHUB_URL,
+  LINKEDIN_HANDLE,
+  LINKEDIN_URL,
+} from "@/constants"
+
 import { PUBLIC_PROJECTS, getProjectFallbackDescription } from "./projects-data"
 
 export interface QuickPromptItem {
@@ -80,7 +89,7 @@ export const BLOG_INDEX_QUICK_CHIPS: ReadonlyArray<BlogQuickChipItem> = [
   {
     id: "blog-github",
     label: "Ver código en GitHub",
-    href: "https://github.com/josu-dev",
+    href: GITHUB_URL,
   },
 ]
 
@@ -132,22 +141,22 @@ export const RESUME_FILES: ReadonlyArray<ResumeFileItem> = [
 export const CONTACT_SOCIAL_LINKS = [
   {
     id: "github",
-    label: "GitHub /josu-dev",
-    href: "https://github.com/josu-dev",
+    label: `GitHub /${GITHUB_HANDLE}`,
+    href: GITHUB_URL,
     icon: "github" as const,
     external: true,
   },
   {
     id: "linkedin",
-    label: "LinkedIn /in/josu",
-    href: "https://linkedin.com/in/josu",
+    label: `LinkedIn /in/${LINKEDIN_HANDLE}`,
+    href: LINKEDIN_URL,
     icon: "linkedin" as const,
     external: true,
   },
   {
     id: "email",
-    label: "contact@josu.com.ar",
-    href: "mailto:contact@josu.com.ar",
+    label: CONTACT_EMAIL,
+    href: CONTACT_MAILTO,
     icon: "mail" as const,
     external: false,
   },

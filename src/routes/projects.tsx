@@ -11,6 +11,7 @@ import {
 import { MateStatusText } from "@/components/MateStatusBadge"
 import { MateThinkingIndicator } from "@/components/MateThinkingIndicator"
 import { ProjectsCarousel } from "@/components/ProjectsCarousel"
+import { COMPANION_NAME, SITE_BRAND_SUFFIX, SITE_URL } from "@/constants"
 import { trackEvent } from "@/lib/analytics"
 import { MATE_STATUS_STYLES } from "@/lib/mate-status"
 import {
@@ -50,10 +51,32 @@ export const Route = createFileRoute("/projects")({
   head: () => ({
     meta: [
       {
-        title: "Proyectos · Josu & El Mate de Josu",
+        title: `Proyectos · ${SITE_BRAND_SUFFIX}`,
       },
       {
         name: "description",
+        content:
+          "Carrusel interactivo 3D con los repositorios públicos de Josu en GitHub, guiado por el Mate de Josu.",
+      },
+      {
+        property: "og:url",
+        content: `${SITE_URL}/projects`,
+      },
+      {
+        property: "og:title",
+        content: `Proyectos · ${SITE_BRAND_SUFFIX}`,
+      },
+      {
+        property: "og:description",
+        content:
+          "Carrusel interactivo 3D con los repositorios públicos de Josu en GitHub, guiado por el Mate de Josu.",
+      },
+      {
+        name: "twitter:title",
+        content: `Proyectos · ${SITE_BRAND_SUFFIX}`,
+      },
+      {
+        name: "twitter:description",
         content:
           "Carrusel interactivo 3D con los repositorios públicos de Josu en GitHub, guiado por el Mate de Josu.",
       },
@@ -262,7 +285,7 @@ function ProjectsPage() {
         <div
           ref={mateSlotRef}
           aria-hidden="true"
-          className="pointer-events-none h-[185px] w-50 shrink-0 sm:h-52.5 sm:w-[225px] md:h-56 md:w-60"
+          className="pointer-events-none h-46.25 w-50 shrink-0 sm:h-52.5 sm:w-56.25 md:h-56 md:w-60"
         />
 
         <div className="pointer-events-auto flex w-full max-w-90 flex-col items-center gap-2.5 md:absolute md:top-1/2 md:left-[calc(50%+112px)] md:w-82.5 md:-translate-y-1/2 md:items-start lg:left-[calc(50%+126px)] lg:w-89">
@@ -275,7 +298,7 @@ function ProjectsPage() {
           >
             {mateStatusMessage || hasProjectsChat ? (
               <div className="mb-1.5 flex items-center justify-between gap-2 text-[10.5px] text-text-tertiary">
-                <span className="font-mono">El Mate de Josu</span>
+                <span className="font-mono">{COMPANION_NAME}</span>
                 <button
                   type="button"
                   onClick={handleResetBubble}
@@ -318,7 +341,7 @@ function ProjectsPage() {
             <span
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute top-1/2 left-[-7px] hidden size-3.5 -translate-y-1/2 rotate-45 border-b border-l border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500 md:block",
+                "pointer-events-none absolute top-1/2 -left-1.75 hidden size-3.5 -translate-y-1/2 rotate-45 border-b border-l border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500 md:block",
                 activeStatusStyle?.tailBorderClass,
               )}
             />

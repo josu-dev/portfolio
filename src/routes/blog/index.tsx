@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { BlogCompanionColumn } from "@/components/BlogCompanionColumn"
 import { BlogTagBadge } from "@/components/BlogTagBadge"
 import { RelativeTime } from "@/components/RelativeTime"
+import { SITE_BRAND_SUFFIX, SITE_URL } from "@/constants"
 import { trackEvent } from "@/lib/analytics"
 import { BLOG_POSTS, resolveCanonicalBlogTag } from "@/lib/blog"
 import { blogTagsMatch, postHasBlogTag, sanitizeBlogTag } from "@/lib/blog-tags"
@@ -24,10 +25,32 @@ export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
       {
-        title: "Blog · Josu & El Mate de Josu",
+        title: `Blog · ${SITE_BRAND_SUFFIX}`,
       },
       {
         name: "description",
+        content:
+          "Notas técnicas sobre compiladores educativos, arquitectura frontend con TanStack Start, WebGPU y experiencias 3D en la web.",
+      },
+      {
+        property: "og:url",
+        content: `${SITE_URL}/blog`,
+      },
+      {
+        property: "og:title",
+        content: `Blog · ${SITE_BRAND_SUFFIX}`,
+      },
+      {
+        property: "og:description",
+        content:
+          "Notas técnicas sobre compiladores educativos, arquitectura frontend con TanStack Start, WebGPU y experiencias 3D en la web.",
+      },
+      {
+        name: "twitter:title",
+        content: `Blog · ${SITE_BRAND_SUFFIX}`,
+      },
+      {
+        name: "twitter:description",
         content:
           "Notas técnicas sobre compiladores educativos, arquitectura frontend con TanStack Start, WebGPU y experiencias 3D en la web.",
       },

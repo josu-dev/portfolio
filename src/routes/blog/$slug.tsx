@@ -6,6 +6,7 @@ import { BlogCompanionColumn } from "@/components/BlogCompanionColumn"
 import { BlogMarkdown } from "@/components/BlogMarkdown"
 import { BlogTagBadge } from "@/components/BlogTagBadge"
 import { RelativeTime } from "@/components/RelativeTime"
+import { SITE_BRAND_SUFFIX, SITE_NAME, SITE_URL } from "@/constants"
 import { getAdjacentBlogPosts, getBlogPostBySlug } from "@/lib/blog"
 import {
   MATE_BLOG_ARTICLE_FALLBACK_GREETING,
@@ -30,13 +31,13 @@ export const Route = createFileRoute("/blog/$slug")({
     const post = loaderData?.post
     if (!post) {
       return {
-        meta: [{ title: "Artículo no encontrado · Josu & El Mate de Josu" }],
+        meta: [{ title: `Artículo no encontrado · ${SITE_BRAND_SUFFIX}` }],
       }
     }
     return {
       meta: [
         {
-          title: `${post.title} · Blog · Josu`,
+          title: `${post.title} · Blog · ${SITE_NAME}`,
         },
         {
           name: "description",
@@ -47,11 +48,23 @@ export const Route = createFileRoute("/blog/$slug")({
           content: "article",
         },
         {
+          property: "og:url",
+          content: `${SITE_URL}/blog/${post.slug}`,
+        },
+        {
           property: "og:title",
           content: post.title,
         },
         {
           property: "og:description",
+          content: post.subtitle,
+        },
+        {
+          name: "twitter:title",
+          content: post.title,
+        },
+        {
+          name: "twitter:description",
           content: post.subtitle,
         },
         ...(post.publishedAt

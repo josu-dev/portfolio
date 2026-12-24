@@ -1,3 +1,5 @@
+import { SITE_LOCALE } from "../constants.ts"
+
 const UTC_ISO_TIMESTAMP_PATTERN =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2}))$/
 
@@ -220,7 +222,7 @@ export function formatUtcDateTimeTooltip(isoUtc: string): string {
 
 export function formatLocalDateTimeTooltip(
   isoUtc: string,
-  locale = "es-AR",
+  locale = SITE_LOCALE,
 ): string {
   const parsedMs = Date.parse(isoUtc)
   if (Number.isNaN(parsedMs)) return isoUtc
@@ -238,7 +240,7 @@ export function formatLocalDateTimeTooltip(
 export function formatGitHubRelativeTime(
   isoUtc: string,
   nowMs: number,
-  locale = "es-AR",
+  locale = SITE_LOCALE,
 ): RelativeTimeFormatResult {
   const targetMs = Date.parse(isoUtc)
   if (Number.isNaN(targetMs)) {
