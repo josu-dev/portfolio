@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 
 import type { SnowPreference } from "@/lib/studio-context"
 
-const PROMPT_DELAY_MS = 14_000
+const PROMPT_DELAY_MS = 21_000
 
 interface SnowPreferencePopupProps {
   snowPreference: SnowPreference

@@ -196,11 +196,14 @@ interface Flake {
   twinkleFreq: number
 }
 
-function createFlake(initialSpread: boolean): Flake {
+const GOLDEN_RATIO_CONJUGATE = 0.6180339887498949
+
+function createFlake(index: number): Flake {
   const depth = Math.pow(Math.random(), 1.35)
+  const stratifiedOffset = (index * GOLDEN_RATIO_CONJUGATE) % 1
   return {
     x: Math.random(),
-    y: initialSpread ? Math.random() : 1.01 + Math.random() * 0.08,
+    y: 1.005 + (stratifiedOffset + Math.random() * 0.015) * 1.035,
     depth,
     size: 1.35 + depth * 2.95,
     speed: (15 + depth * 27) * (0.82 + Math.random() * 0.36),
@@ -346,6 +349,7 @@ export function SnowBackdrop() {
     cachedHeight: number
     reducedSyncedCount: number
     relaxDir: number
+    hasLandedFlake: boolean
   } | null>(null)
 
   if (!simRef.current) {
@@ -359,7 +363,9 @@ export function SnowBackdrop() {
       shelterBoosts[i] = 0.9 + m * 0.55
     }
     simRef.current = {
-      flakes: Array.from({ length: MAX_FLAKES }, () => createFlake(true)),
+      flakes: Array.from({ length: MAX_FLAKES }, (_, index) =>
+        createFlake(index),
+      ),
       targetHeights: new Float32Array(DRIFT_BINS),
       displayHeights: new Float32Array(DRIFT_BINS),
       ambientProfile,
@@ -372,6 +378,7 @@ export function SnowBackdrop() {
       cachedHeight: 0,
       reducedSyncedCount: -1,
       relaxDir: 1,
+      hasLandedFlake: false,
     }
   }
 
@@ -541,13 +548,14 @@ export function SnowBackdrop() {
       let fgCursor = activeCount - 1
       for (let i = 0; i < activeCount; i++) {
         const f = sim.flakes[i]
+        const staticY = f.y > 1 ? f.y - Math.floor(f.y) : f.y
         const slot =
           f.depth >= FOREGROUND_DEPTH_THRESHOLD ? fgCursor-- : bgCursor++
         writeInterleavedFlake(
           flakeData,
           slot,
           f.x,
-          f.y,
+          staticY,
           f.size,
           f.alpha * 0.72,
           f.depth,
@@ -622,6 +630,7 @@ export function SnowBackdrop() {
           sim.targetHeights[bin] = next < cap ? next : cap
         }
 
+        sim.hasLandedFlake = true
         resetFlakeAtTop(f)
       }
 
@@ -645,15 +654,17 @@ export function SnowBackdrop() {
     flakeBuffer.addUpdateRange(0, activeCount * FLAKE_STRIDE)
     flakeBuffer.needsUpdate = true
 
-    const ambientStep = 0.048 * dt
-    for (let i = 0; i < DRIFT_BINS; i++) {
-      const cur = sim.targetHeights[i]
-      const room = 1 - cur / sim.localMaxHeights[i]
-      if (room > 0.002) {
-        const next =
-          cur + ambientStep * sim.ambientRates[i] * room * Math.sqrt(room)
-        const cap = sim.localMaxCaps[i]
-        sim.targetHeights[i] = next < cap ? next : cap
+    if (sim.hasLandedFlake) {
+      const ambientStep = 0.048 * dt
+      for (let i = 0; i < DRIFT_BINS; i++) {
+        const cur = sim.targetHeights[i]
+        const room = 1 - cur / sim.localMaxHeights[i]
+        if (room > 0.002) {
+          const next =
+            cur + ambientStep * sim.ambientRates[i] * room * Math.sqrt(room)
+          const cap = sim.localMaxCaps[i]
+          sim.targetHeights[i] = next < cap ? next : cap
+        }
       }
     }
 
