@@ -1,4 +1,10 @@
-import { ArrowUpRight, RotateCcw } from "lucide-react"
+import {
+  ArrowUpRight,
+  Download,
+  FileText,
+  RotateCcw,
+  SlidersHorizontal,
+} from "lucide-react"
 import {
   useCallback,
   useEffect,
@@ -30,6 +36,34 @@ function getMessageText(message: UIMessage): string {
     .join("")
 }
 
+function QuickChipLeadingIcon({ icon }: { icon?: BlogQuickChipItem["icon"] }) {
+  if (icon === "sliders") {
+    return (
+      <SlidersHorizontal
+        className="size-3 shrink-0 text-text-tertiary"
+        aria-hidden="true"
+      />
+    )
+  }
+  if (icon === "file") {
+    return (
+      <FileText
+        className="size-3 shrink-0 text-text-tertiary"
+        aria-hidden="true"
+      />
+    )
+  }
+  if (icon === "download") {
+    return (
+      <Download
+        className="size-3 shrink-0 text-text-tertiary"
+        aria-hidden="true"
+      />
+    )
+  }
+  return null
+}
+
 export interface BlogCompanionColumnProps {
   /** Resets the local reading bubble when switching between posts */
   sessionKey: string
@@ -38,6 +72,8 @@ export interface BlogCompanionColumnProps {
   placeholder?: string
   submitLabel?: string
   caption?: string
+  inputId?: string
+  ariaLabel?: string
 }
 
 export function BlogCompanionColumn({
@@ -47,6 +83,8 @@ export function BlogCompanionColumn({
   placeholder = "Preguntale al Mate de Josu sobre el post...",
   submitLabel = "Preguntar",
   caption = "El Mate de Josu · Asistente de lectura",
+  inputId = "blog-mate-prompt",
+  ariaLabel = "El Mate de Josu asistente de lectura",
 }: BlogCompanionColumnProps) {
   const {
     messages,
@@ -143,7 +181,7 @@ export function BlogCompanionColumn({
   return (
     <aside
       ref={mateViewRef}
-      aria-label="El Mate de Josu asistente de lectura"
+      aria-label={ariaLabel}
       className="pointer-events-none flex w-full flex-col items-center lg:sticky lg:top-0 lg:h-dvh lg:justify-center lg:pl-2"
     >
       <div className="flex w-full max-w-110 flex-col items-center">
@@ -202,7 +240,7 @@ export function BlogCompanionColumn({
             <span
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute right-7 bottom-[-7px] size-3.5 rotate-45 border-r border-b border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500",
+                "pointer-events-none absolute right-7 -bottom-1.75 size-3.5 rotate-45 border-r border-b border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500",
                 activeStatusStyle?.tailBorderClass,
               )}
             />
@@ -240,8 +278,17 @@ export function BlogCompanionColumn({
               <button
                 key={chip.id}
                 type="button"
-                disabled={isLoading}
+                disabled={!chip.onClick && isLoading}
                 onClick={() => {
+                  if (chip.onClick) {
+                    trackEvent("blog_quick_chip_clicked", {
+                      session_key: sessionKey,
+                      chip_id: chip.id,
+                      kind: "action",
+                    })
+                    chip.onClick()
+                    return
+                  }
                   if (!chip.prompt) return
                   trackEvent("blog_quick_chip_clicked", {
                     session_key: sessionKey,
@@ -253,9 +300,10 @@ export function BlogCompanionColumn({
                 }}
                 style={{ animationDelay: `${340 + index * 44}ms` }}
                 className={cn(
-                  "animate-studio-chip studio-chip inline-flex cursor-pointer items-center justify-center rounded-full px-3.5 py-1.5 text-center text-[12px] font-medium tracking-[-0.01em] disabled:pointer-events-none disabled:opacity-45",
+                  "animate-studio-chip studio-chip inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-center text-[12px] font-medium tracking-[-0.01em] disabled:pointer-events-none disabled:opacity-45",
                 )}
               >
+                <QuickChipLeadingIcon icon={chip.icon} />
                 <span className="truncate">{chip.label}</span>
               </button>
             ),
@@ -263,7 +311,7 @@ export function BlogCompanionColumn({
         </div>
 
         <MatePromptInput
-          id="blog-mate-prompt"
+          id={inputId}
           variant="specular-dark"
           pickerSide="top"
           placeholder={placeholder}

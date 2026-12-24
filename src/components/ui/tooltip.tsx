@@ -10,6 +10,8 @@ const tooltipContentVariants = cva(
       variant: {
         default: "bg-foreground text-background",
         dark: "bg-[#1b1e24] text-foreground shadow-md shadow-black/50",
+        popover:
+          "mate-selection-popover rounded-[11px] px-3 py-2 text-text-primary/92",
       },
     },
     defaultVariants: {
@@ -76,9 +78,34 @@ function TooltipContent({
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow
-          className={cn(tooltipArrowVariants({ variant }))}
-        />
+        {variant === "popover" ? (
+          <TooltipPrimitive.Arrow asChild width={14} height={7}>
+            <svg
+              aria-hidden="true"
+              width="14"
+              height="7"
+              viewBox="0 0 14 7"
+              fill="none"
+              className="pointer-events-none -mt-px drop-shadow-[0_4px_6px_rgba(0,0,0,0.65)]"
+            >
+              <path
+                d="M0.25 0H13.75L7 6.5L0.25 0Z"
+                fill="rgba(17, 20, 25, 0.98)"
+              />
+              <path
+                d="M0.75 0.5L7 6.25L13.25 0.5"
+                stroke="rgba(255, 255, 255, 0.14)"
+                strokeWidth="1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </TooltipPrimitive.Arrow>
+        ) : (
+          <TooltipPrimitive.Arrow
+            className={cn(tooltipArrowVariants({ variant }))}
+          />
+        )}
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   )

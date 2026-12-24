@@ -533,6 +533,18 @@ function buildSystemPrompts(
   activeArticle: ActiveArticleContext | null | undefined,
 ): Array<string> {
   if (!activeArticle) return [MATE_SYSTEM_PROMPT]
+  if (activeArticle.slug.startsWith("dotfiles/")) {
+    const excerpt = activeArticle.plainText.slice(0, 6000)
+    return [
+      MATE_SYSTEM_PROMPT,
+      `El visitante está revisando el archivo de configuración "${activeArticle.title}" en la sección Dotfiles (/dotfiles).
+Descripción: ${activeArticle.subtitle}
+Tags: ${activeArticle.tags.map((t) => `#${t}`).join(" ")}
+${activeArticle.repoUrl ? `Archivo en GitHub: ${activeArticle.repoUrl}` : ""}
+Contenido exacto del archivo para responder preguntas con precisión:
+${excerpt}`,
+    ]
+  }
   const excerpt = activeArticle.plainText.slice(0, 2800)
   return [
     MATE_SYSTEM_PROMPT,

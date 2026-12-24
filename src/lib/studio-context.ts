@@ -23,6 +23,7 @@ export type StudioSceneMode =
   | "home"
   | "projects"
   | "blog"
+  | "dotfiles"
   | "contact"
   | "not-found"
   | "error"
@@ -102,8 +103,8 @@ export interface StudioContextValue {
   setActiveArticle: (article: ActiveArticleContext | null) => void
 
   navigateTo: (
-    to: "/" | "/projects" | "/blog" | "/contact",
-    options?: { project?: string; slug?: string },
+    to: "/" | "/projects" | "/blog" | "/dotfiles" | "/contact",
+    options?: { project?: string; slug?: string; file?: string },
   ) => void
   navigateToPath: (path: string) => void
 }

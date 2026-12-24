@@ -9,6 +9,7 @@ import {
   Mail,
   RotateCcw,
   Shuffle,
+  SlidersHorizontal,
   Snowflake,
   Sparkles,
   Terminal,
@@ -55,7 +56,9 @@ interface CommandPaletteProps {
   supportsReasoning: boolean
   capabilities?: DeviceAiCapabilities
   currentRoute: StudioSceneMode
-  onNavigate: (to: "/" | "/projects" | "/blog" | "/contact") => void
+  onNavigate: (
+    to: "/" | "/projects" | "/blog" | "/dotfiles" | "/contact",
+  ) => void
   onNavigatePath: (path: string) => void
   onTriggerRandomMateState: () => void
   snowEnabled: boolean
@@ -142,6 +145,26 @@ export function CommandPalette({
               <BookOpen className="text-text-secondary" />
               <span>Blog · Notas y artículos técnicos</span>
               {currentRoute === "blog" ? (
+                <CommandShortcut>Actual</CommandShortcut>
+              ) : null}
+            </CommandItem>
+            <CommandItem
+              keywords={[
+                "dotfiles",
+                "entorno",
+                "setup",
+                "vscode",
+                "settings",
+                "agents",
+                "config",
+              ]}
+              onSelect={() =>
+                runAndClose("navigate_dotfiles", () => onNavigate("/dotfiles"))
+              }
+            >
+              <SlidersHorizontal className="text-text-secondary" />
+              <span>Dotfiles · VS Code, AGENTS.md y configuración</span>
+              {currentRoute === "dotfiles" ? (
                 <CommandShortcut>Actual</CommandShortcut>
               ) : null}
             </CommandItem>

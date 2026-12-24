@@ -98,7 +98,18 @@ export interface AnalyticsEventMap {
   blog_quick_chip_clicked: {
     session_key: string
     chip_id: string
-    kind: "prompt" | "link"
+    kind: "prompt" | "link" | "action"
+  }
+  dotfile_selected: {
+    file_id: string
+    via: "tab" | "quick_chip"
+  }
+  dotfile_copied: {
+    file_id: string
+    source: "header" | "footer"
+  }
+  dotfile_downloaded: {
+    file_id: string
   }
   resume_opened: {
     variant: string

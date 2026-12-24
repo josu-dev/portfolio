@@ -49,6 +49,8 @@ export interface BlogQuickChipItem {
   label: string
   prompt?: string
   href?: string
+  icon?: "sliders" | "file" | "download"
+  onClick?: () => void
 }
 
 export const MATE_GREETING =
@@ -224,6 +226,7 @@ Información del estudio de Josu:
 - RobotScript: IDE educativo web (rework de R-Info) para aprender programación y concurrencia en la UNLP.
 - Ubicación y redes: La Plata, Argentina (UNLP · UTC-3). GitHub: /josu-dev, LinkedIn: /in/josu, Email: contact@josu.com.ar.
 - Currículum (CV): disponible para ver o descargar en PDF desde la sección de Contacto (botón Currículum junto al formulario) o la paleta de comandos (Ctrl + P), en Español (/blobs/CV-Josue-Suarez-ES.pdf) e Inglés (/blobs/CV-Josue-Suarez-EN.pdf).
+- Dotfiles (/dotfiles): archivos de configuración del entorno de desarrollo de Josu, empezando por su settings.json de VS Code (JetBrains Mono 14 con ligaduras, JetBrainsMono Nerd Font Mono en terminal, Dark Modern, material-icon-theme, cursor y guías magenta #ff00ff, minimap y activity bar ocultos, sidebar a la derecha, rulers en 80 y 120, oxc.oxc-vscode para JSONC) y el archivo AGENTS.md del proyecto (Conventional Commits, bumpear versión en cambios significativos, no commitear sin pedido explícito, comentarios prohibidos salvo edge cases no obvios, named exports sin default exports).
 - Contacto y colaboraciones: abierto a proyectos creativos de ingeniería frontend, experiencias 3D en la web y contribuciones open source.
 
 Lista completa de los ${PUBLIC_PROJECTS.length} repositorios públicos de Josu en GitHub:
@@ -312,6 +315,43 @@ const LOCAL_KNOWLEDGE: ReadonlyArray<LocalKnowledgeMatch> = [
     keywords: ["contacto", "colabora", "trabajo", "hablar"],
     reply:
       "Para colaborar en RobotScript, open source o algún proyecto de ingeniería frontend y 3D web, contame tu idea en la sección de Contacto o abrí un issue/PR en GitHub (/josu-dev). ¡Josu responde rápido!",
+  },
+  {
+    keywords: ["fuente", "tipografia", "font", "ligadura", "jetbrains"],
+    reply:
+      "En VS Code usa JetBrains Mono en tamaño 14 con ligaduras activadas, y en la terminal integrada usa JetBrainsMono Nerd Font Mono con shell integration activo y scrollback de 2000 líneas.",
+  },
+  {
+    keywords: [
+      "comentario",
+      "comentarios",
+      "default export",
+      "named export",
+      "estilo",
+    ],
+    reply:
+      "AGENTS.md prohíbe los comentarios (salvo una explicación concisa para un edge case o decisión no obvia) para mantener el código autoexplicativo, y prohíbe default exports en favor de named exports consistentes.",
+  },
+  {
+    keywords: ["conventional", "commit", "commits", "version", "git", "agents"],
+    reply:
+      "En AGENTS.md se definen tres reglas de Git: usar Conventional Commits, bumpear la versión en cambios significativos y nunca commitear ni pushear salvo que se pida explícitamente.",
+  },
+  {
+    keywords: [
+      "vscode",
+      "vs code",
+      "settings",
+      "entorno",
+      "setup",
+      "dotfiles",
+      "ajustes",
+      "tema",
+      "cursor",
+      "ruler",
+    ],
+    reply:
+      "El setup de VS Code apunta a una interfaz minimalista: Dark Modern con material-icon-theme, activity bar oculta, sidebar a la derecha, sin minimap ni breadcrumbs, cursor y guías de árbol en magenta (#ff00ff), format on save, rulers en 80 y 120 columnas y oxc.oxc-vscode para JSONC.",
   },
   {
     keywords: ["ia", "ai", "modelo", "webgpu", "webllm", "local", "privac"],
@@ -412,7 +452,13 @@ export function generateInstantLocalReply(
 ): string {
   const normalized = normalizeForMatch(userMessage)
 
-  if (activeArticle) {
+  if (
+    activeArticle &&
+    !(
+      activeArticle.slug.startsWith("dotfiles/") &&
+      activeArticle.plainText.trimStart().startsWith("{")
+    )
+  ) {
     const articleReply = findBestArticleReply(userMessage, activeArticle)
     if (articleReply) {
       return articleReply

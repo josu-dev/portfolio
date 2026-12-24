@@ -70,6 +70,7 @@ export function MateCanvas({
           opacity:
             sceneMode === "contact" ||
             sceneMode === "blog" ||
+            sceneMode === "dotfiles" ||
             sceneMode === "not-found" ||
             sceneMode === "error"
               ? 1

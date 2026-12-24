@@ -1,4 +1,8 @@
-import { defineCollection, defineConfig } from "@content-collections/core"
+import {
+  defineCollection,
+  defineConfig,
+  defineParser,
+} from "@content-collections/core"
 import { parseMarkdown } from "@tanstack/markdown/parser"
 import * as v from "valibot"
 
@@ -112,6 +116,94 @@ const posts = defineCollection({
   },
 })
 
+const rawDotfileParser = defineParser({
+  hasContent: true,
+  parse: (fileContent) => ({
+    content: fileContent.replace(/\r\n/g, "\n").trimEnd(),
+  }),
+})
+
+const dotfileSchema = v.object({
+  content: v.string(),
+})
+
+function slugifyDotfile(fileName: string): string {
+  return fileName
+    .toLowerCase()
+    .replace(/^\.+/, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+}
+
+function resolveDotfileFormat(extension: string): "json" | "markdown" | "code" {
+  const normalized = extension.toLowerCase()
+  if (normalized === "json" || normalized === "jsonc") {
+    return "json"
+  }
+  if (normalized === "md" || normalized === "mdx") {
+    return "markdown"
+  }
+  return "code"
+}
+
+function extractAllMarkdownHeadings(markdown: string): Array<string> {
+  const headings: Array<string> = []
+  const lines = markdown.split("\n")
+  let inCodeFence = false
+
+  for (const line of lines) {
+    if (line.trim().startsWith("```")) {
+      inCodeFence = !inCodeFence
+      continue
+    }
+    if (inCodeFence) continue
+    const match = /^#{1,3}\s+(.+)$/.exec(line.trim())
+    if (match?.[1]) {
+      headings.push(match[1].trim())
+    }
+  }
+
+  return headings
+}
+
+const dotfiles = defineCollection({
+  name: "dotfiles",
+  directory: "src/content/dotfiles",
+  include: ["**/*", "**/.*"],
+  parser: rawDotfileParser,
+  schema: dotfileSchema,
+  transform: (document) => {
+    const fileName = document._meta.fileName
+    const extension = document._meta.extension.toLowerCase()
+    const format = resolveDotfileFormat(extension)
+    const id = slugifyDotfile(fileName)
+    const lineCount = document.content ? document.content.split("\n").length : 0
+    const astJson =
+      format === "markdown"
+        ? JSON.stringify(parseMarkdown(document.content))
+        : null
+    const headings =
+      format === "markdown" ? extractAllMarkdownHeadings(document.content) : []
+    const plainText =
+      format === "markdown"
+        ? stripMarkdownToPlainText(document.content)
+        : document.content
+
+    return {
+      id,
+      fileName,
+      filePath: document._meta.filePath,
+      extension,
+      format,
+      lineCount,
+      content: document.content,
+      plainText,
+      headings,
+      astJson,
+    }
+  },
+})
+
 export default defineConfig({
-  content: [posts],
+  content: [posts, dotfiles],
 })

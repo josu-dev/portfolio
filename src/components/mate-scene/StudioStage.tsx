@@ -76,6 +76,7 @@ function isRightStageScene(sceneMode: StudioSceneMode): boolean {
   return (
     sceneMode === "contact" ||
     sceneMode === "blog" ||
+    sceneMode === "dotfiles" ||
     sceneMode === "not-found" ||
     sceneMode === "error"
   )

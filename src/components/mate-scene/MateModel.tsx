@@ -286,6 +286,7 @@ export function MateModel({
     const isRightStage =
       sceneMode === "contact" ||
       sceneMode === "blog" ||
+      sceneMode === "dotfiles" ||
       sceneMode === "not-found" ||
       sceneMode === "error"
 
@@ -415,6 +416,7 @@ export function MateModel({
           mood !== "idle" ||
           sceneMode === "contact" ||
           sceneMode === "blog" ||
+          sceneMode === "dotfiles" ||
           sceneMode === "projects" ||
           sceneMode === "not-found" ||
           sceneMode === "error"

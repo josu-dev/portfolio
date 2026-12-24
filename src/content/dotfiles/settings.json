@@ -1,0 +1,226 @@
+{
+  "[dockercompose]": {
+    "editor.autoIndent": "advanced",
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2
+  },
+  "[json]": {
+    "editor.tabSize": 2
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[markdown]": {
+    "editor.acceptSuggestionOnEnter": "off",
+    "editor.quickSuggestions": {
+      "comments": "off",
+      "other": "off",
+      "strings": "off"
+    },
+    "editor.renderWhitespace": "boundary",
+    "editor.tabSize": 2,
+    "editor.wordWrap": "wordWrapColumn",
+    "editor.wordWrapColumn": 80
+  },
+  "[python]": {
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "always"
+    },
+    "editor.formatOnType": true,
+    "editor.tabSize": 4
+  },
+  "[svg]": {
+    "editor.defaultFormatter": "jock.svg",
+    "editor.tabSize": 2
+  },
+  "biome.enabled": false,
+  "breadcrumbs.enabled": false,
+  "chat.commandCenter.enabled": false,
+  "cmake.configureOnOpen": false,
+  "cmake.showOptionsMovedNotification": false,
+  "code-eol.highlightExtraWhitespace": true,
+  "code-eol.highlightNonDefault": true,
+  "diffEditor.ignoreTrimWhitespace": false,
+  "editor.bracketPairColorization.enabled": true,
+  "editor.codeActionsOnSave": {},
+  "editor.detectIndentation": false,
+  "editor.fontFamily": "JetBrains Mono, Consolas, 'Courier New', monospace",
+  "editor.fontLigatures": true,
+  "editor.fontSize": 14,
+  "editor.formatOnSave": true,
+  "editor.glyphMargin": false,
+  "editor.guides.bracketPairs": "active",
+  "editor.guides.highlightActiveIndentation": true,
+  "editor.inlineSuggest.enabled": true,
+  "editor.insertSpaces": true,
+  "editor.linkedEditing": true,
+  "editor.minimap.enabled": false,
+  "editor.renderWhitespace": "all",
+  "editor.rulers": [
+    {
+      "color": "#ff00ff2f",
+      "column": 80
+    },
+    {
+      "color": "#ff00ff7f",
+      "column": 120
+    }
+  ],
+  "editor.tabSize": 4,
+  "editor.unicodeHighlight.ambiguousCharacters": true,
+  "editor.unicodeHighlight.invisibleCharacters": true,
+  "editor.wordWrap": "off",
+  "editor.wordWrapColumn": 120,
+  "explorer.compactFolders": false,
+  "explorer.confirmDragAndDrop": false,
+  "explorer.decorations.badges": false,
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 60000,
+  "files.eol": "\n",
+  "files.exclude": {
+    "**/__pycache__": true
+  },
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+  "flake8.args": ["--ignore=E501,W503"],
+  "git.openRepositoryInParentFolders": "never",
+  "github.copilot.editor.enableAutoCompletions": true,
+  "github.copilot.enable": {
+    "*": true
+  },
+  "html.completion.attributeDefaultValue": "singlequotes",
+  "html.format.extraLiners": "",
+  "isort.args": ["--lai=2"],
+  "javascript.preferences.quoteStyle": "single",
+  "javascript.updateImportsOnFileMove.enabled": "prompt",
+  "json.schemaDownload.trustedDomains": {
+    "https://biomejs.dev": true,
+    "https://developer.microsoft.com/json-schemas/": true,
+    "https://json-schema.org/": true,
+    "https://json.schemastore.org/": true,
+    "https://raw.githubusercontent.com/devcontainers/spec/": true,
+    "https://raw.githubusercontent.com/microsoft/vscode/": true,
+    "https://schemastore.azurewebsites.net/": true,
+    "https://www.schemastore.org/": true
+  },
+  "material-icon-theme.folders.theme": "specific",
+  "material-icon-theme.hidesExplorerArrows": true,
+  "material-icon-theme.opacity": 0.9,
+  "material-icon-theme.saturation": 1,
+  "orta.vscode-twoslash-queries.maxLength": 255,
+  "prettier.enable": false,
+  "prettier.jsxSingleQuote": true,
+  "prettier.printWidth": 120,
+  "pseint.runArgs": ["--nouser", "--overload_equal=1"],
+  "python.analysis.typeCheckingMode": "strict",
+  "python.createEnvironment.trigger": "off",
+  "python.terminal.activateEnvironment": false,
+  "redhat.telemetry.enabled": false,
+  "remote.autoForwardPortsSource": "hybrid",
+  "sanity.useCodelens": false,
+  "search.exclude": {
+    "**/*.code-search": true,
+    "**/bower_components": true,
+    "**/node_modules": true,
+    "**/pnpm-lock.yaml": true
+  },
+  "security.workspace.trust.untrustedFiles": "open",
+  "sherlock.appRecommendations.ninja.enabled": false,
+  "sherlock.userId": "b4e6ca17-abd1-456f-9008-bccf9361e6e0",
+  "svelte.enable-ts-plugin": true,
+  "svelte.plugin.svelte.format.config.singleQuote": true,
+  "svg.preview.mode": "svg",
+  "terminal.integrated.defaultProfile.windows": "Windows PowerShell",
+  "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font Mono, Consolas, 'Courier New', monospace",
+  "terminal.integrated.profiles.windows": {
+    "Git Bash": {
+      "path": "C:\\Program Files\\Git\\bin\\bash.exe"
+    }
+  },
+  "terminal.integrated.scrollback": 2000,
+  "terminal.integrated.shellIntegration.enabled": true,
+  "terminal.integrated.stickyScroll.enabled": false,
+  "tree-generator.defaultDepth": 10,
+  "tree-generator.exclude": {
+    "**/.svelte-kit/**": true,
+    "**/node_modules/**": true
+  },
+  "tree-generator.targets": [
+    {
+      "afterTree": "",
+      "beforeTree": "🌳 ",
+      "indent": "┃ ",
+      "indentParentDirIsLast": "  ",
+      "masks": {
+        "directory": {
+          "default": "┣ 📁 #1/",
+          "last": "┗ 📁 #1/"
+        },
+        "file": {
+          "default": "┣ 📄 #1",
+          "last": "┗ 📄 #1"
+        },
+        "root": "#1/"
+      },
+      "picker": {
+        "description": "Generate ASCII tree view",
+        "label": "ASCII"
+      }
+    },
+    {
+      "afterTree": "<br/>",
+      "beforeTree": "🌳 ",
+      "indent": "  ",
+      "masks": {
+        "directory": {
+          "default": "* 📁 [#1/](.#2)"
+        },
+        "file": {
+          "default": "* 📄 [#1](.#2)"
+        },
+        "root": "# #1<br/>"
+      },
+      "picker": {
+        "description": "Generate markdown linked tree view",
+        "label": "Markdown"
+      }
+    }
+  ],
+  "typescript.format.semicolons": "insert",
+  "typescript.preferences.preferTypeOnlyAutoImports": true,
+  "typescript.preferences.quoteStyle": "single",
+  "typescript.updateImportsOnFileMove.enabled": "prompt",
+  "window.autoDetectHighContrast": false,
+  "window.commandCenter": false,
+  "window.title": "${dirty}${activeEditorMedium}${separator}${rootName}${separator}",
+  "window.titleBarStyle": "custom",
+  "workbench.activityBar.location": "hidden",
+  "workbench.browser.openLocalhostLinks": false,
+  "workbench.colorCustomizations": {
+    "editorCursor.foreground": "#ff00ff",
+    "tree.inactiveIndentGuidesStroke": "#ffffff1f",
+    "tree.indentGuidesStroke": "#ff00ffaf"
+  },
+  "workbench.colorTheme": "Dark Modern",
+  "workbench.editor.editorActionsLocation": "titleBar",
+  "workbench.editor.labelFormat": "short",
+  "workbench.editorAssociations": {
+    "*.exe": "default"
+  },
+  "workbench.iconTheme": "material-icon-theme",
+  "workbench.layoutControl.enabled": false,
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "workbench.sideBar.location": "right",
+  "workbench.startupEditor": "none",
+  "workbench.tree.expandMode": "singleClick",
+  "workbench.tree.indent": 14,
+  "workbench.tree.renderIndentGuides": "always",
+  "zig.initialSetupDone": true,
+  "zig.path": "zig",
+  "zig.zls.path": "C:\\Program Files\\zig\\zls\\zig-out\\bin\\zls.exe",
+  "zig.zls.warnStyle": true
+}

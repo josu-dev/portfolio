@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { trackEvent } from "@/lib/analytics"
 import { findBlogPostByQuery } from "@/lib/blog"
+import { findDotfileByQuery } from "@/lib/dotfiles"
 import {
   DEFAULT_WEB_LLM_MODEL,
   WEB_LLM_MODELS,
@@ -87,6 +88,9 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       }
       if (pathname === "/blog" || pathname.startsWith("/blog/")) {
         return "blog"
+      }
+      if (pathname === "/dotfiles" || pathname.startsWith("/dotfiles/")) {
+        return "dotfiles"
       }
       if (pathname === "/projects" || pathname.startsWith("/projects/")) {
         return "projects"
@@ -275,8 +279,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
 
   const navigateTo = useCallback(
     (
-      to: "/" | "/projects" | "/blog" | "/contact",
-      options?: { project?: string; slug?: string },
+      to: "/" | "/projects" | "/blog" | "/dotfiles" | "/contact",
+      options?: { project?: string; slug?: string; file?: string },
     ) => {
       if (to === "/projects" && options?.project) {
         void navigate({ to: "/projects", search: { project: options.project } })
@@ -284,6 +288,10 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       }
       if (to === "/blog" && options?.slug) {
         void navigate({ to: "/blog/$slug", params: { slug: options.slug } })
+        return
+      }
+      if (to === "/dotfiles" && options?.file) {
+        void navigate({ to: "/dotfiles", search: { file: options.file } })
         return
       }
       void navigate({ to })
@@ -461,6 +469,18 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       }
       if (/\b(inicio|home|principal)\b/.test(normalized)) {
         navigateTo("/")
+        return
+      }
+      if (
+        /\b(entorno|setup|dotfiles|vscode|vs code|settings|agents|configuracion)\b/.test(
+          normalized,
+        )
+      ) {
+        const matchedDotfile = findDotfileByQuery(normalized)
+        navigateTo(
+          "/dotfiles",
+          matchedDotfile ? { file: matchedDotfile.id } : undefined,
+        )
         return
       }
       if (/\b(blog|articulo|articulos|post|posts|notas)\b/.test(normalized)) {

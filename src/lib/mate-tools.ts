@@ -3,6 +3,7 @@ import { toStandardJsonSchema } from "@valibot/to-json-schema"
 import * as v from "valibot"
 
 import { BLOG_POSTS, findBlogPostByQuery } from "./blog"
+import { findDotfileByQuery } from "./dotfiles"
 import {
   CONTACT_SOCIAL_LINKS,
   RESUME_FILES,
@@ -23,8 +24,8 @@ export interface MateToolActions {
   getCurrentRoute: () => StudioSceneMode
   getActiveArticle: () => ActiveArticleContext | null
   navigateTo: (
-    to: "/" | "/projects" | "/blog" | "/contact",
-    options?: { project?: string; slug?: string },
+    to: "/" | "/projects" | "/blog" | "/dotfiles" | "/contact",
+    options?: { project?: string; slug?: string; file?: string },
   ) => void
   openCommands: () => void
   pulseMateMood: (mood: MateMood, durationMs?: number) => void
@@ -66,11 +67,11 @@ const emptyToolInputSchema = toStandardJsonSchema(v.strictObject({}))
 const navigateToDef = toolDefinition({
   name: "navigate_to",
   description:
-    'Navigate the portfolio to a page ("home", "projects", "blog", or "contact"). When page is "projects", pass optional project name. When page is "blog", pass optional article slug or keyword.',
+    'Navigate the portfolio to a page ("home", "projects", "blog", "dotfiles", or "contact"). When page is "projects", pass optional project name. When page is "blog", pass optional article slug or keyword. When page is "dotfiles", pass optional config file name (e.g. "settings.json", "AGENTS.md").',
   inputSchema: toStandardJsonSchema(
     v.strictObject({
       page: v.pipe(
-        v.picklist(["home", "projects", "blog", "contact"]),
+        v.picklist(["home", "projects", "blog", "dotfiles", "contact"]),
         v.description("Target portfolio page."),
       ),
       project: v.optional(
@@ -86,6 +87,14 @@ const navigateToDef = toolDefinition({
           v.string(),
           v.description(
             'Optional blog post slug or topic when navigating to "blog" (e.g. "detras-de-robotscript").',
+          ),
+        ),
+      ),
+      file: v.optional(
+        v.pipe(
+          v.string(),
+          v.description(
+            'Optional dotfile name or id when navigating to "dotfiles" (e.g. "settings.json", "AGENTS.md").',
           ),
         ),
       ),
@@ -290,9 +299,10 @@ export function createMateTools(actions: MateToolActions): {
   webMcpToolOptions: WebMCPToolOptionsByName<Array<AnyClientTool>>
 } {
   const execNavigate = async (args: {
-    page: "home" | "projects" | "blog" | "contact"
+    page: "home" | "projects" | "blog" | "dotfiles" | "contact"
     project?: string
     slug?: string
+    file?: string
   }) => {
     const page = args.page
     const route =
@@ -300,9 +310,11 @@ export function createMateTools(actions: MateToolActions): {
         ? "/projects"
         : page === "blog"
           ? "/blog"
-          : page === "contact"
-            ? "/contact"
-            : "/"
+          : page === "dotfiles"
+            ? "/dotfiles"
+            : page === "contact"
+              ? "/contact"
+              : "/"
 
     const matchedProject =
       page === "projects" && typeof args.project === "string"
@@ -312,6 +324,10 @@ export function createMateTools(actions: MateToolActions): {
       page === "blog" && typeof args.slug === "string"
         ? findBlogPostByQuery(args.slug)
         : null
+    const matchedDotfile =
+      page === "dotfiles" && typeof args.file === "string"
+        ? findDotfileByQuery(args.file)
+        : null
 
     actions.navigateTo(
       route,
@@ -319,14 +335,21 @@ export function createMateTools(actions: MateToolActions): {
         ? { project: matchedProject.id }
         : matchedPost
           ? { slug: matchedPost.slug }
-          : undefined,
+          : matchedDotfile
+            ? { file: matchedDotfile.id }
+            : undefined,
     )
     actions.pulseMateMood("speaking", 1800)
 
     return {
-      navigatedTo: matchedPost ? `/blog/${matchedPost.slug}` : route,
+      navigatedTo: matchedPost
+        ? `/blog/${matchedPost.slug}`
+        : matchedDotfile
+          ? `/dotfiles?file=${matchedDotfile.id}`
+          : route,
       focusedProject: matchedProject ? matchedProject.name : null,
       openedArticle: matchedPost ? matchedPost.title : null,
+      openedDotfile: matchedDotfile ? matchedDotfile.fileName : null,
     }
   }
 

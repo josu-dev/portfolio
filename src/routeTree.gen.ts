@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DotfilesRouteImport } from './routes/dotfiles'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ServerErrorRouteImport } from './routes/server-error'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DotfilesRoute = DotfilesRouteImport.update({
+  id: '/dotfiles',
+  path: '/dotfiles',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -56,6 +62,7 @@ const CebazSplatRoute = CebazSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
+  '/dotfiles': typeof DotfilesRoute
   '/projects': typeof ProjectsRoute
   '/server-error': typeof ServerErrorRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
+  '/dotfiles': typeof DotfilesRoute
   '/projects': typeof ProjectsRoute
   '/server-error': typeof ServerErrorRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
+  '/dotfiles': typeof DotfilesRoute
   '/projects': typeof ProjectsRoute
   '/server-error': typeof ServerErrorRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/contact'
+    | '/dotfiles'
     | '/projects'
     | '/server-error'
     | '/blog/$slug'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/contact'
+    | '/dotfiles'
     | '/projects'
     | '/server-error'
     | '/blog/$slug'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/contact'
+    | '/dotfiles'
     | '/projects'
     | '/server-error'
     | '/blog/$slug'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ContactRoute: typeof ContactRoute
+  DotfilesRoute: typeof DotfilesRoute
   ProjectsRoute: typeof ProjectsRoute
   ServerErrorRoute: typeof ServerErrorRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dotfiles': {
+      id: '/dotfiles'
+      path: '/dotfiles'
+      fullPath: '/dotfiles'
+      preLoaderRoute: typeof DotfilesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ContactRoute: ContactRoute,
+  DotfilesRoute: DotfilesRoute,
   ProjectsRoute: ProjectsRoute,
   ServerErrorRoute: ServerErrorRoute,
   BlogSlugRoute: BlogSlugRoute,

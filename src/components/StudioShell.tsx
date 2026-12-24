@@ -153,6 +153,17 @@ function StudioShellInner() {
           Blog
         </Link>
         <Link
+          to="/dotfiles"
+          className={cn(
+            "rounded-full px-3 py-1 text-[11.5px] font-medium tracking-[-0.01em] transition-all duration-200",
+            sceneMode === "dotfiles"
+              ? "bg-white/10 text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+              : "text-text-tertiary hover:text-text-primary",
+          )}
+        >
+          Dotfiles
+        </Link>
+        <Link
           to="/contact"
           className={cn(
             "rounded-full px-3 py-1 text-[11.5px] font-medium tracking-[-0.01em] transition-all duration-200",
