@@ -15,7 +15,7 @@ import {
   Zap,
 } from "lucide-react"
 
-import { PdfIcon } from "@/components/PdfIcon"
+import { PdfIcon } from "@/components/icons"
 import {
   Command,
   CommandDialog,

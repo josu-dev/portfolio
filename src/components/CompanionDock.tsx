@@ -174,7 +174,7 @@ export function CompanionDock({
           {showTopProgressBar ? (
             <output
               aria-live="polite"
-              className="pointer-events-auto absolute inset-x-0 bottom-full z-20 mx-auto flex w-[calc(100%-3rem)] max-w-130 animate-in flex-col gap-1.5 rounded-t-[10px] rounded-b-none border border-b-0 border-white/10 bg-(--surface-glass) px-3.5 py-2 backdrop-blur-[16px] duration-200 fade-in"
+              className="pointer-events-auto absolute inset-x-0 bottom-full z-20 mx-auto flex w-[calc(100%-3rem)] max-w-130 animate-in flex-col gap-1.5 rounded-t-[10px] rounded-b-none border border-b-0 border-white/10 bg-(--surface-glass) px-3.5 py-2 backdrop-blur-lg duration-200 fade-in"
             >
               <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
                 {topProgressState ? (
@@ -271,7 +271,7 @@ export function CompanionDock({
                     <MateStatusText
                       status={statusMessage.status}
                       text={statusMessage.text}
-                      className="text-[13px] leading-[1.5] text-text-primary/92"
+                      className="text-[13px] leading-normal text-text-primary/92"
                     />
                     {onDismissStatus ? (
                       <button
@@ -361,7 +361,7 @@ export function CompanionDock({
           <span>El Mate de Josu</span>
           <span className="opacity-45">·</span>
           <span>Presioná</span>
-          <kbd className="studio-kbd rounded-[6px] px-2 py-1 text-[11px] text-text-secondary transition-colors group-hover:border-white/25 group-hover:text-text-primary">
+          <kbd className="studio-kbd rounded-xl px-2 py-1 text-[11px] text-text-secondary transition-colors group-hover:border-white/25 group-hover:text-text-primary">
             {shortcutLabel}
           </kbd>
         </button>
