@@ -18,10 +18,10 @@ import {
 } from "react"
 import * as v from "valibot"
 
+import { GitHubIcon, LinkedInIcon, PdfIcon } from "@/components/icons"
 import { MatePromptInput } from "@/components/MatePromptInput"
 import { MateStatusText } from "@/components/MateStatusBadge"
 import { MateThinkingIndicator } from "@/components/MateThinkingIndicator"
-import { PdfIcon } from "@/components/PdfIcon"
 import { CountedTextarea } from "@/components/ui/counted-textarea"
 import {
   DropdownMenu,
@@ -31,7 +31,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import {
+  COMPANION_NAME,
+  CONTACT_EMAIL,
+  LOCATION_LABEL,
+  LOCATION_MAPS_URL,
+  SITE_BRAND_SUFFIX,
+  SITE_URL,
+} from "@/constants"
 import { trackEvent } from "@/lib/analytics"
+import { sendContactMessage } from "@/lib/contact-email"
 import { MATE_STATUS_STYLES } from "@/lib/mate-status"
 import {
   CONTACT_QUICK_CHIPS,
@@ -50,10 +59,32 @@ export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       {
-        title: "Contacto · Josu & El Mate de Josu",
+        title: `Contacto · ${SITE_BRAND_SUFFIX}`,
       },
       {
         name: "description",
+        content:
+          "Colaboraciones, RobotScript, open source o charla técnica — dejá tu mensaje o conversá con el Mate de Josu.",
+      },
+      {
+        property: "og:url",
+        content: `${SITE_URL}/contact`,
+      },
+      {
+        property: "og:title",
+        content: `Contacto · ${SITE_BRAND_SUFFIX}`,
+      },
+      {
+        property: "og:description",
+        content:
+          "Colaboraciones, RobotScript, open source o charla técnica — dejá tu mensaje o conversá con el Mate de Josu.",
+      },
+      {
+        name: "twitter:title",
+        content: `Contacto · ${SITE_BRAND_SUFFIX}`,
+      },
+      {
+        name: "twitter:description",
         content:
           "Colaboraciones, RobotScript, open source o charla técnica — dejá tu mensaje o conversá con el Mate de Josu.",
       },
@@ -61,32 +92,6 @@ export const Route = createFileRoute("/contact")({
   }),
   component: ContactPage,
 })
-
-function GitHubIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-    </svg>
-  )
-}
-
-function LinkedInIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
-    </svg>
-  )
-}
 
 function getMessageText(message: UIMessage): string {
   return message.parts
@@ -139,6 +144,7 @@ function ContactPage() {
 
   const mateViewRef = useRef<HTMLElement | null>(null)
   const mateSlotRef = useRef<HTMLDivElement | null>(null)
+  const honeypotRef = useRef<HTMLInputElement | null>(null)
 
   const [sessionStartCount, setSessionStartCount] = useState(
     () => messages.length,
@@ -236,13 +242,20 @@ function ContactPage() {
     },
     onSubmit: async ({ value, formApi }) => {
       try {
-        // Intentional beat before showing local confirmation
-        await new Promise((resolve) => setTimeout(resolve, 260))
+        const result = await sendContactMessage({
+          data: {
+            ...value,
+            website: honeypotRef.current?.value ?? "",
+          },
+        })
+        if (!result.ok) {
+          throw new Error(result.message)
+        }
         const trimmedName = value.name.trim()
         trackEvent("contact_form_submitted", { status: "success" })
         setSessionStartCount(messages.length)
         sayMateMessage(
-          `¡Listo, ${trimmedName}! Ya tomé nota de tu mensaje y se lo paso a Josu enseguida. Si querés, preguntame algo más mientras tanto.`,
+          `¡Listo, ${trimmedName}! Ya le envié tu mensaje a Josu. Si querés, preguntame algo más mientras tanto.`,
           {
             status: "success",
             durationMs: 4800,
@@ -250,6 +263,9 @@ function ContactPage() {
           },
         )
         formApi.reset()
+        if (honeypotRef.current) {
+          honeypotRef.current.value = ""
+        }
       } catch (err) {
         trackEvent("contact_form_submitted", { status: "error" })
         const detail =
@@ -258,7 +274,7 @@ function ContactPage() {
             : ""
         setSessionStartCount(messages.length)
         sayMateMessage(
-          `Uy, no pude registrar tu mensaje${detail}. Probá de nuevo en un momento o escribile directo a contact@josu.com.ar.`,
+          `Uy, no pude enviar tu mensaje${detail}. Probá de nuevo en un momento o escribile directo a ${CONTACT_EMAIL}.`,
           {
             status: "error",
             durationMs: 5200,
@@ -289,7 +305,7 @@ function ContactPage() {
   const handleCopyEmail = async () => {
     if (typeof navigator === "undefined" || !navigator.clipboard) return
     try {
-      await navigator.clipboard.writeText("contact@josu.com.ar")
+      await navigator.clipboard.writeText(CONTACT_EMAIL)
       trackEvent("social_link_clicked", { network: "email_copy" })
       setCopiedEmail(true)
       window.setTimeout(() => setCopiedEmail(false), 1800)
@@ -344,6 +360,16 @@ function ContactPage() {
             className="animate-studio-rise mt-7 flex flex-col gap-4"
             style={{ animationDelay: "175ms" }}
           >
+            <input
+              ref={honeypotRef}
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="sr-only"
+            />
+
             <contactForm.Field name="name">
               {(field) => {
                 const error = getFirstErrorMessage(field.state.meta.errors)
@@ -439,6 +465,7 @@ function ContactPage() {
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
+                      className="contact-field-scroll max-h-[calc(6lh+2.375rem+2px)]"
                       placeholder="Contame en qué estás pensando, idea de proyecto o consulta..."
                     />
                     {error ? (
@@ -527,7 +554,7 @@ function ContactPage() {
                 >
                   <Mail className="size-3.5 text-text-secondary/80 transition-colors group-hover:text-text-primary" />
                   <span>
-                    {copiedEmail ? "Copiado: contact@josu.com.ar" : item.label}
+                    {copiedEmail ? `Copiado: ${CONTACT_EMAIL}` : item.label}
                   </span>
                 </button>
               ) : (
@@ -554,7 +581,7 @@ function ContactPage() {
             )}
 
             <a
-              href="https://www.google.com/maps/search/?api=1&query=La+Plata,+Buenos+Aires,+Argentina"
+              href={LOCATION_MAPS_URL}
               target="_blank"
               rel="noreferrer"
               onClick={() => {
@@ -563,7 +590,7 @@ function ContactPage() {
               className="group inline-flex items-center gap-1.5 transition-colors hover:text-text-primary"
             >
               <MapPin className="size-3.5 text-text-secondary/80 transition-colors group-hover:text-text-primary" />
-              <span>La Plata, Argentina</span>
+              <span>{LOCATION_LABEL}</span>
             </a>
           </footer>
         </section>
@@ -586,7 +613,7 @@ function ContactPage() {
               >
                 {mateStatusMessage || hasContactChat ? (
                   <div className="mb-1.5 flex items-center justify-between gap-2 text-[10.5px] text-text-tertiary">
-                    <span className="font-mono">El Mate de Josu</span>
+                    <span className="font-mono">{COMPANION_NAME}</span>
                     <button
                       type="button"
                       onClick={handleResetBubble}
@@ -629,7 +656,7 @@ function ContactPage() {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "pointer-events-none absolute right-7 bottom-[-7px] size-3.5 rotate-45 border-r border-b border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500",
+                    "pointer-events-none absolute right-7 -bottom-1.75 size-3.5 rotate-45 border-r border-b border-white/12 bg-[rgba(20,23,28,0.88)] transition-colors duration-500",
                     activeStatusStyle?.tailBorderClass,
                   )}
                 />

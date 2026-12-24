@@ -394,6 +394,31 @@
       0 0 0 3px rgba(255, 255, 255, 0.045);
   }
 
+  .contact-field-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--text-primary) 90%, transparent)
+      transparent;
+  }
+
+  .contact-field-scroll::-webkit-scrollbar {
+    width: 6px;
+    background: transparent;
+  }
+
+  .contact-field-scroll::-webkit-scrollbar-track,
+  .contact-field-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .contact-field-scroll::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--text-primary) 90%, transparent);
+    border-radius: 9999px;
+  }
+
+  .contact-field-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--text-primary);
+  }
+
   .mate-speech-bubble {
     background: rgba(20, 23, 28, 0.78);
     backdrop-filter: blur(16px);

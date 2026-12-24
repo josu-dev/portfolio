@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { readRuntimeEnv } from "@/lib/utils"
+
 const PROXY_PREFIX = "/cebaz"
 
 const STRIPPED_REQUEST_HEADERS = [
@@ -25,15 +27,6 @@ const STRIPPED_RESPONSE_HEADERS = [
   "connection",
   "set-cookie",
 ]
-
-function readRuntimeEnv(key: string): string | undefined {
-  const proc = (
-    globalThis as {
-      process?: { env?: Record<string, string | undefined> }
-    }
-  ).process
-  return proc?.env?.[key]
-}
 
 function resolvePostHogOrigins(): { api: string; assets: string } {
   const configured = (

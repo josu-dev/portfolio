@@ -65,6 +65,7 @@ export const contactFormSchema = v.object({
     v.string(),
     v.trim(),
     v.minLength(1, "Ingresá un email de contacto."),
+    v.maxLength(254, "El email es demasiado largo."),
     v.email("Ingresá un email válido (ej. ejemplo@correo.com)."),
   ),
   message: v.pipe(
@@ -79,3 +80,12 @@ export const contactFormSchema = v.object({
 })
 
 export type ContactFormValues = v.InferOutput<typeof contactFormSchema>
+
+export const contactSubmissionSchema = v.object({
+  ...contactFormSchema.entries,
+  website: v.optional(v.pipe(v.string(), v.maxLength(200)), ""),
+})
+
+export type ContactSubmissionValues = v.InferOutput<
+  typeof contactSubmissionSchema
+>
